@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </a>
       <RealtimeListener profileId={profile.id} />
       <CommandPalette isCommandStaff={profile.is_command_staff} />
-      <SidebarShell isCommandStaff={profile.is_command_staff}>
+      <SidebarShell isCommandStaff={profile.is_command_staff} fullWidth>
         <div className="flex flex-col gap-6 lg:flex-row">
           <AdminNav instructorOnly={!profile.is_command_staff} />
           <main id="main-content" className="flex-1 min-w-0">

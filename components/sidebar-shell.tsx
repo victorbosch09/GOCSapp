@@ -31,10 +31,12 @@ const BOTTOM_TABS = [
 export function SidebarShell({
   isCommandStaff,
   unreadCount = 0,
+  fullWidth = false,
   children,
 }: {
   isCommandStaff: boolean;
   unreadCount?: number;
+  fullWidth?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -214,7 +216,7 @@ export function SidebarShell({
         id="main-content"
         className="flex-1 px-4 pb-24 lg:pb-8 pt-16 lg:pt-8 max-w-full lg:mr-56"
       >
-        <div className="mx-auto max-w-5xl">
+        <div className={fullWidth ? "w-full" : "mx-auto max-w-5xl"}>
           {children}
         </div>
       </main>
