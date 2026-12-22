@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type KpiSnapshot = {
   code: string;
@@ -21,16 +22,14 @@ export async function getOwnMetricasSnapshot(): Promise<MetricasSnapshot> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // Check if the kpis table exists; if not (migration not yet applied) return empty
-  const { error: tableCheck } = await supabase.from("kpis").select("id").limit(1);
-  if (tableCheck) {
-    return { nota_general: null, en_evaluacion: true, fundamentos: [], habilidades: [], primera_sesion: null };
-  }
-
   if (!user) return { nota_general: null, en_evaluacion: true, fundamentos: [], habilidades: [], primera_sesion: null };
 
+  // Use admin client to query new tables not yet in generated types
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const admin = createAdminClient() as any;
+
   // Fetch all KPIs
-  const { data: kpis } = await supabase
+  const { data: kpis } = await admin
     .from("kpis")
     .select("id, code, name, grupo")
     .eq("activo", true)
@@ -41,7 +40,7 @@ export async function getOwnMetricasSnapshot(): Promise<MetricasSnapshot> {
   }
 
   // Fetch the soldier's latest published evaluation per KPI
-  const { data: evals } = await supabase
+  const { data: evals } = await admin
     .from("evaluaciones")
     .select("kpi_id, nota, sesiones_entrenamiento!inner(fecha, estado)")
     .eq("profile_id", user.id)
@@ -75,7 +74,7 @@ export async function getOwnMetricasSnapshot(): Promise<MetricasSnapshot> {
   const nota_general = en_evaluacion ? null : Math.round(fundamentosNotas.reduce((a, b) => a + b, 0) / 5);
 
   // Next/first upcoming session
-  const { data: sesiones } = await supabase
+  const { data: sesiones } = await admin
     .from("sesiones_entrenamiento")
     .select("numero, fecha, tema")
     .in("estado", ["programada", "abierta"])
