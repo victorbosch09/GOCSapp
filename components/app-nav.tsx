@@ -66,10 +66,18 @@ export function AppNav({
   return (
     <>
       {/* ─────────── DESKTOP SIDEBAR ─────────── */}
-      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-56 bg-gocs-carbon border-r border-white/6 z-40 print:hidden">
+      <aside className="hidden lg:flex flex-col fixed inset-y-0 left-0 w-56 bg-gocs-carbon border-r border-white/6 z-40 print:hidden" style={{ borderRightColor: "oklch(0.42 0.14 155 / 20%)" }}>
         {/* Logo */}
-        <div className="flex items-center h-16 px-5 border-b border-white/6 shrink-0">
+        <div className="flex items-center h-16 px-5 border-b border-white/6 shrink-0 relative overflow-hidden" style={{ borderBottomColor: "oklch(0.42 0.14 155 / 20%)" }}>
           <GocsWordmark />
+          {/* Christmas sparkles */}
+          <span className="absolute right-3 top-2 text-xs opacity-50 select-none">❄</span>
+          <span className="absolute right-7 bottom-2 text-[10px] opacity-30 select-none">❅</span>
+        </div>
+
+        {/* Holiday mini-banner in sidebar */}
+        <div className="mx-3 mt-3 mb-1 rounded-lg px-3 py-2 text-center" style={{ background: "linear-gradient(135deg, oklch(0.18 0.04 160), oklch(0.16 0.03 25 / 40%))", border: "1px solid oklch(0.42 0.14 155 / 25%)" }}>
+          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "oklch(0.78 0.18 85)" }}>🎄 Navidad 2026 🎄</p>
         </div>
 
         {/* Nav items */}
@@ -121,8 +129,11 @@ export function AppNav({
       </aside>
 
       {/* ─────────── MOBILE TOP BAR ─────────── */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between h-14 px-4 bg-gocs-carbon/95 backdrop-blur border-b border-white/6 print:hidden">
-        <GocsWordmark />
+      <header className="lg:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between h-14 px-4 bg-gocs-carbon/95 backdrop-blur border-b print:hidden" style={{ borderBottomColor: "oklch(0.42 0.14 155 / 25%)" }}>
+        <div className="flex items-center gap-2">
+          <GocsWordmark />
+          <span className="text-sm opacity-60 select-none">🎄</span>
+        </div>
         <div className="flex items-center gap-2">
           {unreadCount > 0 && (
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
