@@ -132,6 +132,7 @@ export function CatalogEditor({
                     <TableHead className="w-24">Stock</TableHead>
                     <TableHead className="w-44">Rango mínimo</TableHead>
                     <TableHead className="w-44">Licencia requerida</TableHead>
+                    <TableHead className="w-36">Subcategoría</TableHead>
                     <TableHead className="w-40">Acciones</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -303,6 +304,19 @@ function NewItemDialog({ table, label }: { table: Table_; label: string }) {
   );
 }
 
+function SubcategoryInput({ value, onSave }: { value: string; onSave: (v: string) => void }) {
+  const [local, setLocal] = useState(value);
+  return (
+    <Input
+      value={local}
+      onChange={(e) => setLocal(e.target.value)}
+      onBlur={() => { if (local !== value) onSave(local); }}
+      placeholder="Subcategoría"
+      className="h-8 w-32"
+    />
+  );
+}
+
 function ItemRow({ item, table, ranks }: { item: CatalogItem | Vehicle; table: Table_; ranks: Rank[] }) {
   const [price, setPrice] = useState(String(item.price));
   const [stock, setStock] = useState(String(item.stock));
@@ -312,7 +326,7 @@ function ItemRow({ item, table, ranks }: { item: CatalogItem | Vehicle; table: T
   const fileInputRef = useRef<HTMLInputElement>(null);
   const confirm = useConfirm();
 
-  function save(patch: { price?: number; stock?: number; min_rank_sort_order?: number | null; requires_license_key?: string | null }) {
+  function save(patch: { price?: number; stock?: number; min_rank_sort_order?: number | null; requires_license_key?: string | null; subcategory?: string | null }) {
     startTransition(async () => {
       const result = await updateCatalogItem(table, item.id, patch);
       if (result?.error) toast.error(result.error);
@@ -441,6 +455,12 @@ function ItemRow({ item, table, ranks }: { item: CatalogItem | Vehicle; table: T
             ))}
           </SelectContent>
         </Select>
+      </TableCell>
+      <TableCell>
+        <SubcategoryInput
+          value={item.subcategory ?? ""}
+          onSave={(v) => save({ subcategory: v || null })}
+        />
       </TableCell>
       <TableCell className="flex gap-2">
         <Button

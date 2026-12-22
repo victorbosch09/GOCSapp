@@ -319,6 +319,7 @@ export async function updateCatalogItem(
     min_rank_sort_order?: number | null;
     image_url?: string | null;
     requires_license_key?: string | null;
+    subcategory?: string | null;
   }
 ): Promise<ActionResult> {
   await requireCommandStaff();

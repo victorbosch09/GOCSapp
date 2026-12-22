@@ -28,40 +28,6 @@ export async function purchaseItem(itemTable: CatalogTable, itemId: string) {
 
   const admin = createAdminClient();
 
-  // License prerequisite gate: check the item's requires_license_key column.
-  // License items are sold in category 'Licencias' and their name encodes the key they grant.
-  {
-    const { data: itemData } = await admin
-      .from(itemTable)
-      .select("name, requires_license_key")
-      .eq("id", itemId)
-      .single();
-
-    const requiredKey: string | null = (itemData as { requires_license_key?: string | null })?.requires_license_key ?? null;
-
-    if (requiredKey) {
-      // Find if soldier owns a license item whose name contains the required key
-      const { data: licenses } = await admin
-        .from("inventory")
-        .select("item_name")
-        .eq("profile_id", user.id)
-        .eq("item_category", "Licencias");
-
-      const owned = (licenses ?? []).some((l) =>
-        (l.item_name ?? "").toLowerCase().includes(requiredKey.replace(/_/g, " "))
-      );
-
-      if (!owned) {
-        const labels: Record<string, string> = {
-          ropa: "Licencia de Ropa",
-          accesorios: "Licencia de Accesorios",
-          accesorios_ropa: "Licencia de Accesorios de Ropa",
-        };
-        return { error: `Necesitás la ${labels[requiredKey] ?? "licencia requerida"} para comprar este ítem.` };
-      }
-    }
-  }
-
   const { data, error } = await admin.rpc("purchase_item", {
     p_profile_id: user.id,
     p_item_table: itemTable,

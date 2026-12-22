@@ -84,6 +84,7 @@ export type CatalogItem = {
   notes: string | null;
   min_rank_sort_order: number | null;
   requires_license_key: LicenseKey | null;
+  subcategory: string | null;
   created_at: string;
 };
 
@@ -97,6 +98,7 @@ export type Vehicle = {
   notes: string | null;
   min_rank_sort_order: number | null;
   requires_license_key: LicenseKey | null;
+  subcategory: string | null;
   created_at: string;
 };
 

@@ -60,6 +60,7 @@ export function CatalogTabs({
   const [insuranceItems, setInsuranceItems] = useState(insurance);
   const [search, setSearch] = useState("");
   const [hideOutOfStock, setHideOutOfStock] = useState(false);
+  const [subcategoryFilter, setSubcategoryFilter] = useState<string | null>(null);
   const [compareItems, setCompareItems] = useState<{ item: CatalogItem | Vehicle; table: Table }[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
 
@@ -137,13 +138,36 @@ export function CatalogTabs({
           <TabsTrigger value="seguros">Seguros</TabsTrigger>
         </TabsList>
         {TABS.map(({ table }) => {
-          const visible = data[table].filter(
+          const preFilter = data[table].filter(
             (item) =>
               (!q || item.name.toLowerCase().includes(q) || item.category.toLowerCase().includes(q)) &&
               (!hideOutOfStock || item.stock > 0)
           );
+          const subcats = Array.from(new Set(preFilter.map((i) => (i as CatalogItem).subcategory).filter(Boolean) as string[])).sort();
+          const visible = subcategoryFilter && subcats.includes(subcategoryFilter)
+            ? preFilter.filter((i) => (i as CatalogItem).subcategory === subcategoryFilter)
+            : preFilter;
           return (
             <TabsContent key={table} value={table} className="flex flex-col gap-6">
+              {subcats.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setSubcategoryFilter(null)}
+                    className={`rounded-full px-3 py-1 text-xs border transition-colors ${!subcategoryFilter ? "border-gocs-red bg-gocs-red/15 text-foreground" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
+                  >
+                    Todo
+                  </button>
+                  {subcats.map((sc) => (
+                    <button
+                      key={sc}
+                      onClick={() => setSubcategoryFilter(sc === subcategoryFilter ? null : sc)}
+                      className={`rounded-full px-3 py-1 text-xs border transition-colors ${subcategoryFilter === sc ? "border-gocs-red bg-gocs-red/15 text-foreground" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
+                    >
+                      {sc}
+                    </button>
+                  ))}
+                </div>
+              )}
               {visible.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {data[table].length === 0 ? "Sin ítems cargados todavía." : "Nada coincide con el filtro."}
@@ -333,11 +357,9 @@ function ItemCard({
   const now = useNow();
   const isNew = now - new Date(item.created_at).getTime() < NEW_ITEM_WINDOW_MS;
 
-  // License gate: based on requires_license_key column; null means freely purchasable
-  const requiredKey = ("requires_license_key" in item ? item.requires_license_key : null) as string | null;
-  const licenseOk = !requiredKey || ownedLicenseKeys.has(requiredKey);
+  const licenseOk = true; // licence gate temporarily disabled per command order
 
-  const disabled = pending || !canBuy || !inStock || !affordable || !rankOk || !licenseOk;
+  const disabled = pending || !canBuy || !inStock || !affordable || !rankOk;
 
   function handleBuy() {
     startTransition(async () => {
@@ -403,15 +425,10 @@ function ItemCard({
         {!rankOk && (
           <p className="text-xs text-destructive">🔒 Requiere un rango más alto para comprar.</p>
         )}
-        {!licenseOk && requiredKey && (
-          <p className="text-xs text-amber-400">
-            🔒 Requiere {LICENSE_LABELS[requiredKey] ?? "licencia"}.
-          </p>
-        )}
         <Button
           size="sm"
           className={
-            inStock && affordable && canBuy && rankOk && licenseOk
+            inStock && affordable && canBuy && rankOk
               ? "mt-2 bg-emerald-600 text-white hover:bg-emerald-500"
               : "mt-2"
           }
@@ -424,9 +441,7 @@ function ItemCard({
                 ? "Saldo insuficiente"
                 : !rankOk
                   ? "Rango insuficiente"
-                  : !licenseOk && requiredKey
-                    ? `Necesitás la ${LICENSE_LABELS[requiredKey] ?? "licencia requerida"}`
-                    : undefined
+                  : undefined
           }
         >
           {pending
@@ -435,9 +450,7 @@ function ItemCard({
               ? "Sin stock"
               : !rankOk
                 ? "Rango insuficiente"
-                : !licenseOk
-                  ? "Licencia requerida"
-                  : "Comprar"}
+                : "Comprar"}
         </Button>
       </CardContent>
     </Card>
