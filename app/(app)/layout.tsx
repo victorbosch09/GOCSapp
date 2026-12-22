@@ -7,6 +7,8 @@ import { AppNav } from "@/components/app-nav";
 import { PendingApprovalScreen } from "@/components/pending-approval-screen";
 import { RealtimeListener } from "@/components/realtime-listener";
 import { CommandPalette } from "@/components/command-palette";
+import { SidebarProvider } from "@/components/sidebar-provider";
+import { MainContent } from "@/components/main-content";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
@@ -25,22 +27,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const unreadCount = await getUnreadNotificationCount();
 
   return (
-    <div className="flex min-h-screen">
-      <a
-        href="#main-content"
-        className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:z-50 focus-visible:rounded-md focus-visible:bg-primary focus-visible:px-3 focus-visible:py-2 focus-visible:text-primary-foreground"
-      >
-        Saltar al contenido
-      </a>
-      <RealtimeListener profileId={profile.id} />
-      <CommandPalette isCommandStaff={profile.is_command_staff} />
-      <AppNav isCommandStaff={profile.is_command_staff} unreadCount={unreadCount} />
-      {/* Desktop: offset for sidebar. Mobile: offset for top bar + bottom tab bar */}
-      <main
-        id="main-content"
-        className="flex-1 lg:ml-56 px-4 pb-24 lg:pb-8 pt-16 lg:pt-8 max-w-full"
-      >
-        <div className="mx-auto max-w-5xl">
+    <SidebarProvider>
+      <div className="flex min-h-screen">
+        <a
+          href="#main-content"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:z-50 focus-visible:rounded-md focus-visible:bg-primary focus-visible:px-3 focus-visible:py-2 focus-visible:text-primary-foreground"
+        >
+          Saltar al contenido
+        </a>
+        <RealtimeListener profileId={profile.id} />
+        <CommandPalette isCommandStaff={profile.is_command_staff} />
+        <AppNav isCommandStaff={profile.is_command_staff} unreadCount={unreadCount} />
+        <MainContent>
           {/* ── Christmas holiday banner ── */}
           <div
             className="relative overflow-hidden rounded-xl mb-6 px-5 py-3 flex items-center gap-3"
@@ -64,10 +62,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             <span className="ml-auto text-2xl shrink-0">🎁</span>
           </div>
-
           {children}
-        </div>
-      </main>
-    </div>
+        </MainContent>
+      </div>
+    </SidebarProvider>
   );
 }
