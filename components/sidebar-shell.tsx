@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/lib/actions/auth";
@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, User, ShoppingBag, Users, Calendar,
   GraduationCap, Shield, LogOut, Menu, X,
-  PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -40,19 +39,6 @@ export function SidebarShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    try { setCollapsed(localStorage.getItem("sb-collapsed") === "1"); } catch {}
-  }, []);
-
-  function toggle() {
-    setCollapsed((prev) => {
-      const next = !prev;
-      try { localStorage.setItem("sb-collapsed", next ? "1" : "0"); } catch {}
-      return next;
-    });
-  }
 
   const allItems = isCommandStaff
     ? [...NAV_ITEMS, { href: "/admin", label: "Mando", icon: Shield }]
@@ -67,52 +53,33 @@ export function SidebarShell({
     return pathname.startsWith(href);
   }
 
-  const sideW = collapsed ? "w-14" : "w-56";
-  const mainML = collapsed ? "lg:ml-14" : "lg:ml-56";
-
   return (
     <>
-      {/* ── DESKTOP SIDEBAR ── */}
+      {/* ── DESKTOP SIDEBAR (RIGHT) ── */}
       <aside
-        className={cn(
-          "hidden lg:flex flex-col fixed inset-y-0 left-0 bg-gocs-carbon border-r z-40 print:hidden transition-[width] duration-200 overflow-hidden",
-          sideW
-        )}
-        style={{ borderRightColor: "oklch(0.42 0.14 155 / 20%)" }}
+        className="hidden lg:flex flex-col fixed inset-y-0 right-0 w-56 bg-gocs-carbon border-l z-40 print:hidden overflow-hidden"
+        style={{ borderLeftColor: "oklch(0.42 0.14 155 / 20%)" }}
       >
-        {/* Logo row + toggle */}
+        {/* Logo row */}
         <div
-          className="flex items-center h-16 px-3 border-b shrink-0"
+          className="flex items-center h-16 px-4 border-b shrink-0"
           style={{ borderBottomColor: "oklch(0.42 0.14 155 / 20%)" }}
         >
-          {!collapsed && <GocsWordmark />}
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
-            className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-white/8 hover:text-foreground transition-colors shrink-0",
-              collapsed ? "mx-auto" : "ml-auto"
-            )}
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-          </button>
+          <GocsWordmark />
         </div>
 
         {/* Holiday banner */}
-        {!collapsed && (
-          <div
-            className="mx-3 mt-3 mb-1 rounded-lg px-3 py-2 text-center"
-            style={{
-              background: "linear-gradient(135deg, oklch(0.18 0.04 160), oklch(0.16 0.03 25 / 40%))",
-              border: "1px solid oklch(0.42 0.14 155 / 25%)",
-            }}
-          >
-            <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "oklch(0.78 0.18 85)" }}>
-              🎄 Navidad 2026 🎄
-            </p>
-          </div>
-        )}
+        <div
+          className="mx-3 mt-3 mb-1 rounded-lg px-3 py-2 text-center"
+          style={{
+            background: "linear-gradient(135deg, oklch(0.18 0.04 160), oklch(0.16 0.03 25 / 40%))",
+            border: "1px solid oklch(0.42 0.14 155 / 25%)",
+          }}
+        >
+          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "oklch(0.78 0.18 85)" }}>
+            🎄 Navidad 2026 🎄
+          </p>
+        </div>
 
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-4 px-2 flex flex-col gap-0.5">
@@ -123,25 +90,19 @@ export function SidebarShell({
               <Link
                 key={item.href}
                 href={item.href}
-                title={collapsed ? item.label : undefined}
                 className={cn(
-                  "flex items-center rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors",
-                  collapsed ? "justify-center" : "gap-3",
+                  "flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors",
                   active ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                 )}
               >
                 <Icon size={18} className={cn("shrink-0", active ? "text-primary" : "text-muted-foreground/70")} />
-                {!collapsed && (
-                  <>
-                    <span>{item.label}</span>
-                    {item.href === "/dashboard" && unreadCount > 0 && (
-                      <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </span>
-                    )}
-                    {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
-                  </>
+                <span>{item.label}</span>
+                {item.href === "/dashboard" && unreadCount > 0 && (
+                  <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
                 )}
+                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
               </Link>
             );
           })}
@@ -152,14 +113,10 @@ export function SidebarShell({
           <form action={logout}>
             <button
               type="submit"
-              title={collapsed ? "Cerrar sesión" : undefined}
-              className={cn(
-                "flex w-full items-center rounded-lg px-2.5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors",
-                collapsed ? "justify-center" : "gap-3"
-              )}
+              className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors"
             >
               <LogOut size={16} className="shrink-0 text-muted-foreground/70" />
-              {!collapsed && <span>Cerrar sesión</span>}
+              <span>Cerrar sesión</span>
             </button>
           </form>
         </div>
@@ -255,7 +212,7 @@ export function SidebarShell({
       {/* ── MAIN CONTENT ── */}
       <main
         id="main-content"
-        className={cn("flex-1 px-4 pb-24 lg:pb-8 pt-16 lg:pt-8 max-w-full transition-[margin] duration-200", mainML)}
+        className="flex-1 px-4 pb-24 lg:pb-8 pt-16 lg:pt-8 max-w-full lg:mr-56"
       >
         <div className="mx-auto max-w-5xl">
           {children}
