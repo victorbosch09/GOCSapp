@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PublicNav } from "@/components/public/nav";
 import { PublicFooter } from "@/components/public/footer";
+import { PageTransition } from "@/components/public/page-transition";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -24,7 +25,9 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <>
       <PublicNav isLoggedIn={!!user} />
-      <main id="main-content" style={{ background: "#0B1011" }}>{children}</main>
+      <main id="main-content" style={{ background: "#0B1011" }}>
+        <PageTransition>{children}</PageTransition>
+      </main>
       <PublicFooter />
     </>
   );
