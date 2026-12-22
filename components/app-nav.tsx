@@ -12,8 +12,6 @@ import {
   ShoppingBag,
   Users,
   Calendar,
-  CheckSquare,
-  BookOpen,
   GraduationCap,
   Shield,
   LogOut,
@@ -26,16 +24,14 @@ const NAV_ITEMS = [
   { href: "/perfil",        label: "Mi Perfil",     icon: User },
   { href: "/tienda",        label: "Tienda",        icon: ShoppingBag },
   { href: "/equipo",        label: "Equipo",        icon: Users },
-  { href: "/calendario",   label: "Calendario",    icon: Calendar },
-  { href: "/asistencia",   label: "Asistencia",    icon: CheckSquare },
-  { href: "/entrenamiento", label: "Entrenamiento", icon: GraduationCap },
-  { href: "/manual",        label: "Manual",        icon: BookOpen },
+  { href: "/calendario",    label: "Calendario",    icon: Calendar },
+  { href: "/entrenamiento", label: "Métricas",      icon: GraduationCap },
 ];
 
 const BOTTOM_TABS = [
   { href: "/dashboard",    label: "Portal",    icon: LayoutDashboard },
   { href: "/equipo",       label: "Equipo",    icon: Users },
-  { href: "/entrenamiento",label: "Training",  icon: GraduationCap },
+  { href: "/entrenamiento",label: "Métricas",  icon: GraduationCap },
   { href: "/tienda",       label: "Tienda",    icon: ShoppingBag },
   { href: "/perfil",       label: "Perfil",    icon: User },
 ];

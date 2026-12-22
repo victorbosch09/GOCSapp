@@ -27,8 +27,6 @@ import { computeAchievements } from "@/lib/achievements";
 import { AchievementsCard } from "@/components/dashboard/achievements-card";
 import { AttendanceHeatmap } from "@/components/dashboard/attendance-heatmap";
 import { DailyRewardButton } from "@/components/dashboard/daily-reward-button";
-import { MetricasCard } from "@/components/dashboard/metricas-card";
-import { getOwnMetricasSnapshot } from "@/lib/data/metricas";
 
 export const metadata: Metadata = { title: "Portal — G.O.C.S." };
 
@@ -57,7 +55,6 @@ export default async function DashboardPage() {
     evaluations,
     attendanceStreak,
     attendanceHistory,
-    metricas,
   ] = await Promise.all([
     getCurrentProfile(),
     getOwnTransactions(),
@@ -70,7 +67,6 @@ export default async function DashboardPage() {
     getOwnEvaluations(),
     getOwnAttendanceStreak(),
     getOwnAttendanceHistory(),
-    getOwnMetricasSnapshot(),
   ]);
 
   const activity: ActivityItem[] = [
@@ -190,8 +186,6 @@ export default async function DashboardPage() {
 
       <TacticalTipCard />
       <UpcomingEventsCard events={upcomingEvents} />
-
-      <MetricasCard snapshot={metricas} />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <NextRankCard currentRank={profile.rank} ranks={ranks} />
