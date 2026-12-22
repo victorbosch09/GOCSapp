@@ -1,28 +1,31 @@
-import Link from "next/link";
-import { GocsWordmark } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import { PublicNav } from "@/components/public/nav";
+import { PublicFooter } from "@/components/public/footer";
+import { createClient } from "@/lib/supabase/server";
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export const metadata: Metadata = {
+  title: { default: "GOCS Milsim | Clan de milsim en español en Arma Reforger", template: "%s | GOCS" },
+  description: "Unidad hispana de simulación militar en Arma Reforger. Entrena con instructores, juega en PC, PS5 o Xbox y postúlate.",
+  metadataBase: new URL("https://www.gocsmilsim.com"),
+  openGraph: {
+    siteName: "GOCS Milsim",
+    locale: "es_419",
+    type: "website",
+    images: [{ url: "/img/compartir.jpg", width: 1200, height: 630, alt: "GOCS Milsim — Clan hispano de Arma Reforger" }],
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
+
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-gocs-carbon/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <GocsWordmark />
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Ingresar</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/registro">Postularme</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
-      <main className="flex-1">{children}</main>
-      <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
-        G.O.C.S. — Grupo Operacional Comando Sur · Comunidad hispana de Arma Reforger · Milsim
-        Latinoamérica
-      </footer>
-    </div>
+    <>
+      <PublicNav isLoggedIn={!!user} />
+      <main id="main-content" style={{ background: "#0B1011" }}>{children}</main>
+      <PublicFooter />
+    </>
   );
 }
