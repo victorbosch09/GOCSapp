@@ -57,7 +57,10 @@ export default async function EvaluarPage({
   }
 
   const kpiCodigos: string[] = (sesion.sesion_kpis ?? []).map((sk: any) => sk.kpi_codigo);
-  const kpisActivos = kpis.filter((k: any) => kpiCodigos.includes(k.codigo));
+  // Si la sesión no tiene KPIs específicos asignados, mostrar todos los activos
+  const kpisActivos = kpiCodigos.length > 0
+    ? kpis.filter((k: any) => kpiCodigos.includes(k.codigo))
+    : kpis;
 
   return (
     <HojaEvaluadorClient
