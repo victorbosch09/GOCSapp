@@ -34,6 +34,32 @@ export async function uploadMemberPhoto(formData: FormData) {
   return { ok: true };
 }
 
+export async function addMember(data: {
+  callsign: string;
+  nombre?: string;
+  cargo?: string;
+  designacion?: string;
+  escuadra: string;
+  equipo?: string;
+}) {
+  await requireInstructorOrStaff();
+  if (!data.callsign?.trim() || !data.escuadra) return { error: "Callsign y escuadra son obligatorios" };
+  const admin = createAdminClient() as any;
+  const { error } = await admin.from("members").insert({
+    callsign: data.callsign.trim().toUpperCase(),
+    nombre: data.nombre?.trim() || null,
+    cargo: data.cargo?.trim() || null,
+    designacion: data.designacion?.trim() || null,
+    escuadra: data.escuadra,
+    equipo: data.equipo || null,
+    activo: true,
+  });
+  if (error) return { error: error.message };
+  revalidatePath("/organigrama");
+  revalidatePath("/admin/organigrama");
+  return { ok: true };
+}
+
 export async function updateMemberField(id: string, field: string, value: string) {
   await requireInstructorOrStaff();
   const admin = createAdminClient() as any;

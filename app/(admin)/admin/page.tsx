@@ -10,6 +10,7 @@ import { ApproveButton } from "@/components/admin/approve-button";
 export const metadata: Metadata = { title: "Mando — G.O.C.S." };
 
 const QUICK_ACTIONS = [
+  { href: "/admin/organigrama", label: "Organigrama", desc: "Fotos y estructura de escuadras" },
   { href: "/admin/operaciones-masivas", label: "Operaciones en Lote", desc: "Módulos, bonos, sanciones a varios operadores" },
   { href: "/admin/contratos", label: "Registrar Contrato", desc: "Pago de bonos por operación" },
   { href: "/admin/nomina", label: "Ejecutar Nómina", desc: "Pago semanal de sueldos" },

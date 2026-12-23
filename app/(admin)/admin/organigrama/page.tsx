@@ -1,6 +1,7 @@
 import { requireInstructorOrStaff } from "@/lib/data/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MemberPhotoUpload } from "@/components/admin/member-photo-upload";
+import { AddMemberForm } from "@/components/admin/add-member-form";
 
 async function getMembers() {
   const admin = createAdminClient() as any;
@@ -40,9 +41,12 @@ export default async function AdminOrganigramaPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: 24 }}>
-        <h1 className="text-2xl font-bold">Organigrama</h1>
-        <p className="text-muted-foreground text-sm">Click en cualquier operador para cambiar su foto</p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
+        <div>
+          <h1 className="text-2xl font-bold">Organigrama</h1>
+          <p className="text-muted-foreground text-sm">Click en cualquier operador para cambiar su foto</p>
+        </div>
+        <AddMemberForm />
       </div>
 
       {ORDER.filter((e) => byEscuadra[e]?.length).map((escuadra) => {
