@@ -8,12 +8,12 @@ export const metadata: Metadata = {
 
 // Estructura canónica del PDF + corrección LP (Espartano E-1, Tiro E-2)
 const MANDO = [
-  { callsign: "Alejandria", nombre: "Chester", cargo: "Director General", foto: null },
-  { callsign: "LP",         nombre: "Victor",  cargo: "Segundo al Mando", foto: "/img/members/lp.jpg" },
+  { callsign: "Alejandria", nombre: "Chester", cargo: "Director General",          foto: null },
+  { callsign: "Dusty",      nombre: "Victor",  cargo: "Lider de Peloton · 2do al Mando", foto: "/img/members/lp.jpg" },
 ];
 
 const BRAVO = [
-  { designacion: "B-1", callsign: "Dusty", foto: null },
+  { designacion: "B-1", callsign: "Dusty", foto: "/img/members/lp.jpg" },
 ];
 
 const RED = [
