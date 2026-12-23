@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Malla GOCS 2027 | Organigrama Grupo Operacional Comando Sur",
-  description: "Estructura de mando y personal del Grupo Operacional Comando Sur. Plana de Mando, Escuadra Bravo, Equipos Red, Green y personal ASP.",
+  description: "Estructura de mando y personal del Grupo Operacional Comando Sur. Escuadras Echo, Bravo, Sierra, Reaper y personal ASP.",
 };
 
 // Estructura canónica del PDF + corrección LP (Espartano E-1, Tiro E-2)
@@ -72,15 +72,26 @@ function MemberCard({ callsign, cargo, foto, designacion, accent = "#A3ADAD" }: 
   );
 }
 
-function Section({ title, accent, children }: { title: string; accent: string; children: React.ReactNode }) {
+function Section({ title, subtitle, accent, children }: { title: string; subtitle?: string; accent: string; children: React.ReactNode }) {
   return (
     <section style={{ marginBottom: 48 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: subtitle ? 6 : 20 }}>
         <div style={{ width: 3, height: 24, background: accent, borderRadius: 2, flexShrink: 0 }} />
         <h2 style={{ fontFamily: "'Sofia Sans Extra Condensed', sans-serif", fontWeight: 900, fontSize: "1.5rem", letterSpacing: "0.06em", color: "#E8E4DA", lineHeight: 1 }}>{title}</h2>
       </div>
+      {subtitle && (
+        <p style={{ fontSize: "0.7rem", color: accent, letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 600, marginBottom: 20, paddingLeft: 15 }}>{subtitle}</p>
+      )}
       {children}
     </section>
+  );
+}
+
+function EmptyUnit({ accent }: { accent: string }) {
+  return (
+    <div style={{ border: `1px dashed ${accent}33`, borderRadius: 10, padding: "24px 20px", textAlign: "center" }}>
+      <p style={{ color: `${accent}66`, fontSize: "0.75rem", letterSpacing: "0.1em", textTransform: "uppercase" }}>Miembros por asignar</p>
+    </div>
   );
 }
 
@@ -96,7 +107,7 @@ export default function OrganigramaPage() {
             GRUPO OPERACIONAL<br />COMANDO SUR
           </h1>
           <div style={{ width: 48, height: 2, background: "#B3141C", margin: "16px auto 0" }} />
-          <p style={{ color: "#A3ADAD", fontSize: "0.8rem", marginTop: 12 }}>19 integrantes · 14 con designación · 5 ASP</p>
+          <p style={{ color: "#A3ADAD", fontSize: "0.8rem", marginTop: 12 }}>4 escuadras · 19 integrantes · 14 con designación · 5 ASP</p>
         </div>
 
         {/* Plana de Mando */}
@@ -108,33 +119,47 @@ export default function OrganigramaPage() {
           </div>
         </Section>
 
+        {/* Escuadra Echo */}
+        <Section title="ESCUADRA ECHO" subtitle="Vanguardia · Fuerzas de Choque" accent="#E07B39">
+          <EmptyUnit accent="#E07B39" />
+        </Section>
+
         {/* Escuadra Bravo */}
-        <Section title="ESCUADRA BRAVO" accent="#A8D8DA">
+        <Section title="ESCUADRA BRAVO" subtitle="Operaciones Especiales" accent="#A8D8DA">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 200px))", gap: 16 }}>
             {BRAVO.map((m) => (
               <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#A8D8DA" />
             ))}
           </div>
+          <div style={{ marginTop: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div>
+              <p style={{ fontSize: "0.65rem", color: "#C4161F", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Equipo Red</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+                {RED.map((m) => (
+                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#C4161F" />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.65rem", color: "#4a7c59", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Equipo Green</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+                {GREEN.map((m) => (
+                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#4a7c59" />
+                ))}
+              </div>
+            </div>
+          </div>
         </Section>
 
-        {/* Equipos Red y Green */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32 }}>
-          <Section title="EQUIPO RED" accent="#C4161F">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 12 }}>
-              {RED.map((m) => (
-                <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#C4161F" />
-              ))}
-            </div>
-          </Section>
+        {/* Escuadra Sierra */}
+        <Section title="ESCUADRA SIERRA" subtitle="Reconocimiento · Francotiradores" accent="#7EB77F">
+          <EmptyUnit accent="#7EB77F" />
+        </Section>
 
-          <Section title="EQUIPO GREEN" accent="#4a7c59">
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 12 }}>
-              {GREEN.map((m) => (
-                <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#4a7c59" />
-              ))}
-            </div>
-          </Section>
-        </div>
+        {/* Escuadra Reaper */}
+        <Section title="ESCUADRA REAPER" subtitle="División Aérea" accent="#6BA3BE">
+          <EmptyUnit accent="#6BA3BE" />
+        </Section>
 
         {/* ASP */}
         <Section title="PERSONAL ASP" accent="#A3ADAD">
