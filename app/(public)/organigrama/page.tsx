@@ -121,7 +121,24 @@ export default function OrganigramaPage() {
 
         {/* Escuadra Echo */}
         <Section title="ESCUADRA ECHO" subtitle="Vanguardia · Fuerzas de Choque" accent="#E07B39">
-          <EmptyUnit accent="#E07B39" />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+            <div>
+              <p style={{ fontSize: "0.65rem", color: "#C4161F", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Echo Red</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+                {RED.map((m) => (
+                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#C4161F" />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p style={{ fontSize: "0.65rem", color: "#4a7c59", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Echo Green</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+                {GREEN.map((m) => (
+                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#4a7c59" />
+                ))}
+              </div>
+            </div>
+          </div>
         </Section>
 
         {/* Escuadra Bravo */}
@@ -130,24 +147,6 @@ export default function OrganigramaPage() {
             {BRAVO.map((m) => (
               <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#A8D8DA" />
             ))}
-          </div>
-          <div style={{ marginTop: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-            <div>
-              <p style={{ fontSize: "0.65rem", color: "#C4161F", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Equipo Red</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
-                {RED.map((m) => (
-                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#C4161F" />
-                ))}
-              </div>
-            </div>
-            <div>
-              <p style={{ fontSize: "0.65rem", color: "#4a7c59", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Equipo Green</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
-                {GREEN.map((m) => (
-                  <MemberCard key={m.callsign} callsign={m.callsign} designacion={m.designacion} foto={m.foto} accent="#4a7c59" />
-                ))}
-              </div>
-            </div>
           </div>
         </Section>
 
