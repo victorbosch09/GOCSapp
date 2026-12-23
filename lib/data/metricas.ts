@@ -1,87 +1,125 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { calcularNota, calcNotaGeneral, colorNota } from "@/lib/metrics/calcular";
 
-export type KpiSnapshot = {
-  code: string;
-  name: string;
-  grupo: string;
-  nota: number | null;
-  sesion_fecha: string | null;
-};
+const FUNDAMENTOS = ["comunicacion", "decision", "disciplina_tiro", "control_fuego", "trc"];
 
-export type MetricasSnapshot = {
-  nota_general: number | null;
-  en_evaluacion: boolean;
-  fundamentos: KpiSnapshot[];
-  habilidades: KpiSnapshot[];
-  primera_sesion: { numero: number; fecha: string; tema: string } | null;
-};
+export const getSesiones = cache(async () => {
+  const admin = createAdminClient() as any;
+  const { data } = await admin
+    .from("sesiones_entrenamiento")
+    .select("*, sesion_kpis(kpi_codigo)")
+    .order("numero", { ascending: true });
+  return (data ?? []) as SesionEntrenamiento[];
+});
 
-export async function getOwnMetricasSnapshot(): Promise<MetricasSnapshot> {
+export const getKpis = cache(async () => {
+  const admin = createAdminClient() as any;
+  const { data } = await admin
+    .from("kpis")
+    .select("*, kpi_criterios(orden, criterio)")
+    .eq("activo", true)
+    .order("orden", { ascending: true });
+  return (data ?? []) as Kpi[];
+});
+
+export const getOwnMetricas = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
 
-  if (!user) return { nota_general: null, en_evaluacion: true, fundamentos: [], habilidades: [], primera_sesion: null };
-
-  // Use admin client to query new tables not yet in generated types
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const admin = createAdminClient() as any;
-
-  // Fetch all KPIs
-  const { data: kpis } = await admin
-    .from("kpis")
-    .select("id, code, name, grupo")
-    .eq("activo", true)
-    .order("sort_order");
-
-  if (!kpis?.length) {
-    return { nota_general: null, en_evaluacion: true, fundamentos: [], habilidades: [], primera_sesion: null };
-  }
-
-  // Fetch the soldier's latest published evaluation per KPI
   const { data: evals } = await admin
     .from("evaluaciones")
-    .select("kpi_id, nota, sesiones_entrenamiento!inner(fecha, estado)")
+    .select("kpi_codigo, nota, updated_at, sesion:sesiones_entrenamiento(numero, fecha, estado)")
     .eq("profile_id", user.id)
-    .eq("sesiones_entrenamiento.estado", "publicada")
     .not("nota", "is", null)
-    .order("sesiones_entrenamiento.fecha", { ascending: false });
+    .order("updated_at", { ascending: false });
 
-  // Build a map: kpi_id -> latest nota + fecha
-  const latestByKpi = new Map<string, { nota: number; fecha: string }>();
-  for (const e of evals ?? []) {
-    if (!latestByKpi.has(e.kpi_id)) {
-      const sesion = e.sesiones_entrenamiento as unknown as { fecha: string };
-      latestByKpi.set(e.kpi_id, { nota: e.nota as number, fecha: sesion.fecha });
+  const { data: kpis } = await admin
+    .from("kpis")
+    .select("*")
+    .eq("activo", true)
+    .order("orden", { ascending: true });
+
+  const ultimasNotas: Record<string, { nota: number; fecha: string; sesion_numero: number }> = {};
+  for (const e of (evals ?? [])) {
+    if (e.sesion?.estado !== "publicada") continue;
+    if (!ultimasNotas[e.kpi_codigo]) {
+      ultimasNotas[e.kpi_codigo] = { nota: e.nota, fecha: e.sesion.fecha, sesion_numero: e.sesion.numero };
     }
   }
 
-  const fundamentos: KpiSnapshot[] = [];
-  const habilidades: KpiSnapshot[] = [];
+  const fundamentos = FUNDAMENTOS.map((k) => ultimasNotas[k]?.nota ?? null);
+  const notaGeneral = calcNotaGeneral(fundamentos);
 
-  for (const k of kpis) {
-    if (k.grupo === "Aparte") continue;
-    const entry = latestByKpi.get(k.id);
-    const snap: KpiSnapshot = { code: k.code, name: k.name, grupo: k.grupo, nota: entry?.nota ?? null, sesion_fecha: entry?.fecha ?? null };
-    if (k.grupo === "Fundamentos") fundamentos.push(snap);
-    else habilidades.push(snap);
+  return { ultimasNotas, kpis: kpis ?? [], notaGeneral };
+});
+
+export const getAllMetricasForAdmin = cache(async () => {
+  const admin = createAdminClient() as any;
+  const [{ data: profiles }, { data: evals }, { data: kpis }] = await Promise.all([
+    admin.from("profiles").select("id, callsign, squad, approved").eq("approved", true),
+    admin.from("evaluaciones").select("profile_id, kpi_codigo, nota, updated_at, sesion:sesiones_entrenamiento(estado)").not("nota", "is", null),
+    admin.from("kpis").select("*").eq("activo", true).order("orden", { ascending: true }),
+  ]);
+
+  const byProfile: Record<string, Record<string, number>> = {};
+  for (const e of (evals ?? [])) {
+    if (e.sesion?.estado !== "publicada") continue;
+    if (!byProfile[e.profile_id]) byProfile[e.profile_id] = {};
+    if (byProfile[e.profile_id][e.kpi_codigo] === undefined) {
+      byProfile[e.profile_id][e.kpi_codigo] = e.nota;
+    }
   }
 
-  // nota_general: average of latest nota for all 5 fundamentos (not null)
-  const fundamentosNotas = fundamentos.map((f) => f.nota).filter((n): n is number => n !== null);
-  const en_evaluacion = fundamentosNotas.length < 5;
-  const nota_general = en_evaluacion ? null : Math.round(fundamentosNotas.reduce((a, b) => a + b, 0) / 5);
+  return { profiles: profiles ?? [], byProfile, kpis: kpis ?? [] };
+});
 
-  // Next/first upcoming session
-  const { data: sesiones } = await admin
-    .from("sesiones_entrenamiento")
-    .select("numero, fecha, tema")
-    .in("estado", ["programada", "abierta"])
-    .order("fecha")
-    .limit(1);
+export const getEvaluadorSesion = cache(async (sesionId: string) => {
+  const admin = createAdminClient() as any;
+  const [{ data: sesion }, { data: profiles }, { data: kpis }, { data: evals }] = await Promise.all([
+    admin.from("sesiones_entrenamiento").select("*, sesion_kpis(kpi_codigo)").eq("id", sesionId).single(),
+    admin.from("profiles").select("id, callsign, squad").eq("approved", true).order("callsign"),
+    admin.from("kpis").select("*, kpi_criterios(orden, criterio)").eq("activo", true).order("orden"),
+    admin.from("evaluaciones").select("*").eq("sesion_id", sesionId),
+  ]);
+  return { sesion, profiles: profiles ?? [], kpis: kpis ?? [], evals: evals ?? [] };
+});
 
-  const primera_sesion = sesiones?.[0] ?? null;
+// Types
+export interface MetricasSnapshot {
+  nota_general: number | null;
+  en_evaluacion: boolean;
+  fundamentos: { code: string; name: string; nota: number | null }[];
+  primera_sesion: { fecha: string; tema: string } | null;
+}
 
-  return { nota_general, en_evaluacion, fundamentos, habilidades, primera_sesion };
+export interface Kpi {
+  id: string;
+  codigo: string;
+  nombre: string;
+  grupo: string;
+  metodo: string;
+  descripcion: string | null;
+  consejo: string | null;
+  orden: number;
+  kpi_criterios?: { orden: number; criterio: string }[];
+}
+
+export interface SesionEntrenamiento {
+  id: string;
+  numero: number;
+  fecha: string;
+  tema: string;
+  tipo: "evaluacion" | "entrenamiento";
+  ejercicio: string | null;
+  modalidad: string | null;
+  tiempo_meta: number | null;
+  nivel_fuego: number | null;
+  modulos: number[] | null;
+  estado: string;
+  sesion_kpis?: { kpi_codigo: string }[];
 }

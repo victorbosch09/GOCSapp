@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireCommandStaff } from "@/lib/data/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { postToDiscord } from "@/lib/discord";
+import { sendPushToAll, sendPushToSquad, sendPushToUser } from "@/lib/push";
 import { formatDateTime } from "@/lib/format";
 import type { EventType, NotificationTarget, SanctionSeverity, TransactionType } from "@/types/database";
 
@@ -569,6 +570,16 @@ export async function sendNotification(input: {
 
   if (error) return { error: error.message };
   await postToDiscord(`📢 **${input.title}**${input.body ? `\n${input.body}` : ""}`, "notification");
+
+  const pushPayload = { title: input.title, body: input.body || undefined, url: "/dashboard", tag: "anuncio" };
+  if (input.targetType === "all") {
+    sendPushToAll(pushPayload).catch(() => {});
+  } else if (input.targetType === "squad" && input.targetId) {
+    sendPushToSquad(input.targetId, pushPayload).catch(() => {});
+  } else if (input.targetType === "profile" && input.targetId) {
+    sendPushToUser(input.targetId, pushPayload).catch(() => {});
+  }
+
   revalidatePath("/admin/notificaciones");
   revalidatePath("/equipo");
   return { success: true };
