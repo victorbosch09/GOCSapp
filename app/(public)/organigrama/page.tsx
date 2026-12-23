@@ -22,7 +22,7 @@ const RED = [
   { designacion: "E-5", callsign: "Credso",  foto: null },
   { designacion: "E-7", callsign: "Juan",    foto: null },
   { designacion: "E-9", callsign: "Phantom", foto: null },
-  { designacion: "E-11", callsign: "Samu",   foto: null },
+  { designacion: "E-11", callsign: "VACANTE", foto: null },
   { designacion: "E-13", callsign: "Angel",  foto: null },
 ];
 
