@@ -49,7 +49,10 @@ const GROUPS: { label: string; links: { href: string; label: string }[] }[] = [
   },
   {
     label: "Contenido",
-    links: [{ href: "/admin/blog", label: "Blog" }],
+    links: [
+      { href: "/admin/blog", label: "Blog" },
+      { href: "/admin/organigrama", label: "Organigrama" },
+    ],
   },
 ];
 
