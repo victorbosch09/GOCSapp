@@ -4,13 +4,13 @@ const CHANNEL_ID = "UC_EmWnsHKammNGvUdqIWOjQ";
 const FEATURED_IDS = ["anGBqECQa-k", "nJBneiSAOPA", "xhJiBIREM24", "CXKRSvT-oGM", "jm9dAdVXPMY"];
 const KEYWORDS = /gocs|arma reforger|milsim|cqb/i;
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export async function GET() {
   try {
     const res = await fetch(
       `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { next: { revalidate: 3600 } }
+      { next: { revalidate: 300 } }
     );
     if (!res.ok) return NextResponse.json({ videos: [] });
 
@@ -34,7 +34,7 @@ export async function GET() {
 
     return NextResponse.json(
       { videos: latest },
-      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=7200" } }
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } }
     );
   } catch {
     return NextResponse.json({ videos: [] });
