@@ -47,6 +47,10 @@ const GROUPS: { label: string; links: { href: string; label: string }[] }[] = [
     label: "Entrenamiento",
     links: [{ href: "/admin/entrenamiento", label: "Entrenamiento" }],
   },
+  {
+    label: "Contenido",
+    links: [{ href: "/admin/blog", label: "Blog" }],
+  },
 ];
 
 const INSTRUCTOR_LINKS = ["/admin/entrenamiento"];
