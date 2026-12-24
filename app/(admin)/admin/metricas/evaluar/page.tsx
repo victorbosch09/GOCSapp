@@ -48,7 +48,7 @@ export default async function EvaluarPage({
     );
   }
 
-  const { sesion, profiles, kpis, evals } = await getEvaluadorSesion(sesionId);
+  const { sesion, profiles, kpis, evals, participantes } = await getEvaluadorSesion(sesionId);
   if (!sesion) {
     return <div className="p-6 text-muted-foreground">Sesión no encontrada.</div>;
   }
@@ -65,6 +65,7 @@ export default async function EvaluarPage({
       profiles={profiles as any[]}
       kpis={kpisActivos as any[]}
       evals={evals as any[]}
+      participantes={participantes as any[]}
     />
   );
 }

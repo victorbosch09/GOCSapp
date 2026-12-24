@@ -80,13 +80,14 @@ export const getAllMetricasForAdmin = cache(async () => {
 
 export const getEvaluadorSesion = cache(async (sesionId: string) => {
   const admin = createAdminClient() as any;
-  const [{ data: sesion }, { data: profiles }, { data: kpis }, { data: evals }] = await Promise.all([
+  const [{ data: sesion }, { data: profiles }, { data: kpis }, { data: evals }, { data: participantes }] = await Promise.all([
     admin.from("sesiones_entrenamiento").select("*, sesion_kpis(kpi_codigo)").eq("id", sesionId).single(),
     admin.from("profiles").select("id, callsign, squad").eq("approved", true).order("callsign"),
     admin.from("kpis").select("*, kpi_criterios(orden, criterio)").eq("activo", true).order("orden"),
     admin.from("evaluaciones").select("*").eq("sesion_id", sesionId),
+    admin.from("sesion_participantes").select("profile_id, asistio").eq("sesion_id", sesionId),
   ]);
-  return { sesion, profiles: profiles ?? [], kpis: kpis ?? [], evals: evals ?? [] };
+  return { sesion, profiles: profiles ?? [], kpis: kpis ?? [], evals: evals ?? [], participantes: participantes ?? [] };
 });
 
 // Types

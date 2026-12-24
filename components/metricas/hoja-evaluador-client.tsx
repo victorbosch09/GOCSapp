@@ -22,6 +22,7 @@ interface Props {
   profiles: { id: string; callsign: string; squad: string | null }[];
   kpis: Kpi[];
   evals: { profile_id: string; kpi_codigo: string; datos_crudos: Record<string, unknown> | null; nota: number | null }[];
+  participantes: { profile_id: string; asistio: boolean }[];
 }
 
 type Valor = 1 | 0 | null;
@@ -41,7 +42,7 @@ function hayDatos(metodo: string, d: Datos): boolean {
   return false;
 }
 
-export function HojaEvaluadorClient({ sesion, profiles, kpis, evals }: Props) {
+export function HojaEvaluadorClient({ sesion, profiles, kpis, evals, participantes }: Props) {
   const evaluables = kpis.filter((k) => k.codigo !== "asistencia" && k.metodo !== "automatico");
   const [selectedId, setSelectedId] = useState<string | null>(profiles[0]?.id ?? null);
 
@@ -52,7 +53,7 @@ export function HojaEvaluadorClient({ sesion, profiles, kpis, evals }: Props) {
   });
   const [asistencia, setAsistencia] = useState<Record<string, boolean | undefined>>(() => {
     const init: Record<string, boolean> = {};
-    for (const e of evals) if (e.kpi_codigo === "asistencia") init[e.profile_id] = true;
+    for (const p of participantes) init[p.profile_id] = p.asistio;
     return init;
   });
   const [saved, setSaved] = useState<Set<string>>(() => new Set(evals.map((e) => `${e.profile_id}:${e.kpi_codigo}`)));
