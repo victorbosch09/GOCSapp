@@ -72,7 +72,7 @@ export function SanctionForm({
 
   function submit() {
     if (!profileId) {
-      toast.error("Seleccioná un soldado.");
+      toast.error("Selecciona un soldado.");
       return;
     }
     startTransition(async () => {

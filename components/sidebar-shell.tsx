@@ -1,224 +1,341 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/lib/actions/auth";
-import { GocsWordmark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
+import { AdminNav, AdminNavMobile } from "@/components/admin/admin-nav";
+import { ADMIN_AUDIT, ADMIN_GROUPS, ADMIN_HOME, activeAdminHref } from "@/components/admin/admin-links";
+import { SeasonalTag } from "@/components/portal/seasonal-banner";
+import { PushManager } from "@/components/pwa/push-manager";
+import { OPEN_PALETTE_EVENT } from "@/components/command-palette";
 import {
-  LayoutDashboard, User, ShoppingBag, Users, Calendar,
-  GraduationCap, Shield, LogOut, Menu, X,
+  LayoutDashboard, User, ShoppingBag, Users, Calendar, Crosshair, BookOpen,
+  LogOut, Menu, X, Search, PanelLeftClose, PanelLeftOpen, Gauge,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/dashboard",     label: "Portal",     icon: LayoutDashboard },
   { href: "/perfil",        label: "Mi Perfil",  icon: User },
-  { href: "/tienda",        label: "Tienda",     icon: ShoppingBag },
-  { href: "/equipo",        label: "Equipo",     icon: Users },
   { href: "/calendario",    label: "Calendario", icon: Calendar },
-  { href: "/entrenamiento", label: "Métricas",   icon: GraduationCap },
+  { href: "/entrenamiento", label: "Métricas",   icon: Crosshair },
+  { href: "/equipo",        label: "Equipo",     icon: Users },
+  { href: "/tienda",        label: "Tienda",     icon: ShoppingBag },
+  { href: "/manual",        label: "Manual",     icon: BookOpen },
 ];
 
-const BOTTOM_TABS = [
-  { href: "/dashboard",     label: "Portal",   icon: LayoutDashboard },
-  { href: "/equipo",        label: "Equipo",   icon: Users },
-  { href: "/entrenamiento", label: "Métricas", icon: GraduationCap },
-  { href: "/tienda",        label: "Tienda",   icon: ShoppingBag },
-  { href: "/perfil",        label: "Perfil",   icon: User },
+const PORTAL_TABS = [
+  { href: "/dashboard",     label: "Portal",     icon: LayoutDashboard },
+  { href: "/calendario",    label: "Calendario", icon: Calendar },
+  { href: "/entrenamiento", label: "Métricas",   icon: Crosshair },
+  { href: "/tienda",        label: "Tienda",     icon: ShoppingBag },
 ];
+
+const MANDO_TABS = [
+  { href: "/admin",                  label: "Resumen",    icon: Gauge },
+  { href: "/admin/soldados",         label: "Soldados",   icon: Users },
+  { href: "/admin/metricas/evaluar", label: "Evaluar",    icon: Crosshair },
+  { href: "/admin/calendario",       label: "Calendario", icon: Calendar },
+];
+
+const INSTRUCTOR_TABS = [{ href: "/admin/entrenamiento", label: "Entrenar", icon: Crosshair }];
+
+function openPalette() {
+  window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+}
+
+function Unread({ count, inverted }: { count: number; inverted?: boolean }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-label={`${count} notificaciones sin leer`}
+      className={cn(
+        "min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold",
+        inverted ? "bg-white text-background" : "bg-primary text-white"
+      )}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+function PortalSwitch({ inMando, onNavigate }: { inMando: boolean; onNavigate?: () => void }) {
+  const base = "flex-1 rounded-lg py-2 text-center text-sm font-medium transition-colors";
+  const on = "bg-foreground text-background font-semibold";
+  const off = "text-muted-foreground hover:text-foreground";
+  return (
+    <div className="flex gap-1 rounded-xl bg-background p-1">
+      <Link href="/dashboard" onClick={onNavigate} aria-current={!inMando ? "true" : undefined} className={cn(base, inMando ? off : on)}>
+        Portal
+      </Link>
+      <Link href="/admin" onClick={onNavigate} aria-current={inMando ? "true" : undefined} className={cn(base, inMando ? on : off)}>
+        Mando
+      </Link>
+    </div>
+  );
+}
 
 export function SidebarShell({
   isCommandStaff,
   unreadCount = 0,
+  pendingCount = 0,
+  instructorOnly = false,
   fullWidth = false,
   children,
 }: {
   isCommandStaff: boolean;
   unreadCount?: number;
+  /** Postulaciones por aprobar (solo se usa en Mando). */
+  pendingCount?: number;
+  /** Instructor sin rango de mando dentro de /admin. */
+  instructorOnly?: boolean;
   fullWidth?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const inMando = pathname === "/admin" || pathname.startsWith("/admin/");
+  const canMando = isCommandStaff || instructorOnly;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  const allItems = isCommandStaff
-    ? [...NAV_ITEMS, { href: "/admin", label: "Mando", icon: Shield }]
-    : NAV_ITEMS;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
-  const bottomItems = isCommandStaff
-    ? [...BOTTOM_TABS, { href: "/admin", label: "Mando", icon: Shield }]
-    : BOTTOM_TABS;
+  const adminActive = activeAdminHref(pathname);
+  const isActive = (href: string) =>
+    href.startsWith("/admin") ? adminActive === href : pathname === href || pathname.startsWith(`${href}/`);
 
-  function isActive(href: string) {
-    if (href === "/admin") return pathname.startsWith("/admin");
-    return pathname.startsWith(href);
-  }
+  const tabs = !inMando ? PORTAL_TABS : instructorOnly ? INSTRUCTOR_TABS : MANDO_TABS;
+  const tabActive = tabs.some((t) => isActive(t.href));
+  const currentTitle = inMando
+    ? ([ADMIN_HOME, ADMIN_AUDIT, ...ADMIN_GROUPS.flatMap((g) => g.links)].find((l) => l.href === adminActive)?.label ?? "Mando")
+    : (NAV_ITEMS.find((n) => isActive(n.href))?.label ?? "Comando Sur");
+
+  const utilRow =
+    "flex min-h-10 w-full items-center gap-3 rounded-[0.625rem] px-3 text-[0.94rem] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
 
   return (
     <>
-      {/* ── DESKTOP SIDEBAR (RIGHT) ── */}
+      {/* ── BARRA LATERAL (escritorio) ── */}
       <aside
-        className="hidden lg:flex flex-col fixed inset-y-0 right-0 w-56 bg-gocs-carbon border-l z-40 print:hidden overflow-hidden"
-        style={{ borderLeftColor: "oklch(0.42 0.14 155 / 20%)" }}
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 hidden flex-col bg-card transition-[width] duration-200 lg:flex print:hidden",
+          collapsed ? "w-18" : "w-60"
+        )}
       >
-        {/* Logo row */}
-        <div
-          className="flex items-center h-16 px-4 border-b shrink-0"
-          style={{ borderBottomColor: "oklch(0.42 0.14 155 / 20%)" }}
-        >
-          <GocsWordmark />
+        <div className={cn("flex shrink-0 items-center gap-3 px-5 pt-5 pb-4", collapsed && "flex-col px-0")}>
+          <Link href="/" aria-label="Ir a la web del G.O.C.S." className="flex items-center gap-3">
+            <Image src="/img/parche.png" alt="" width={44} height={44} className="size-11 object-contain" priority />
+            {!collapsed && (
+              <span className="font-heading text-[1.55rem]! leading-[0.85]! font-black! uppercase!">
+                Comando
+                <br />
+                Sur
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
+            aria-expanded={!collapsed}
+            className={cn(
+              "flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground",
+              !collapsed && "ml-auto"
+            )}
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
         </div>
 
-        {/* Holiday banner */}
-        <div
-          className="mx-3 mt-3 mb-1 rounded-lg px-3 py-2 text-center"
-          style={{
-            background: "linear-gradient(135deg, oklch(0.18 0.04 160), oklch(0.16 0.03 25 / 40%))",
-            border: "1px solid oklch(0.42 0.14 155 / 25%)",
-          }}
-        >
-          <p className="text-[10px] font-bold uppercase tracking-widest" style={{ color: "oklch(0.78 0.18 85)" }}>
-            🎄 Navidad 2026 🎄
-          </p>
+        {canMando && !collapsed && (
+          <div className="px-5 pb-4">
+            <PortalSwitch inMando={inMando} />
+          </div>
+        )}
+        {canMando && collapsed && (
+          <Link
+            href={inMando ? "/dashboard" : "/admin"}
+            className="mx-2 mb-3 rounded-lg bg-background py-2 text-center text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            {inMando ? "Portal" : "Mando"}
+          </Link>
+        )}
+
+        <div className="flex-1 overflow-y-auto px-3 pb-3">
+          {inMando ? (
+            <AdminNav instructorOnly={instructorOnly} collapsed={collapsed} pendingCount={pendingCount} />
+          ) : (
+            <nav aria-label="Portal del Operador" className="flex flex-col gap-0.5">
+              {NAV_ITEMS.map((item) => {
+                const active = isActive(item.href);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={collapsed ? item.label : undefined}
+                    aria-label={collapsed ? item.label : undefined}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-10.5 items-center gap-3 rounded-[0.625rem] px-3 text-[0.94rem] transition-colors",
+                      collapsed && "justify-center px-0",
+                      active
+                        ? "bg-primary font-semibold text-white"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    )}
+                  >
+                    <Icon size={19} className="shrink-0" aria-hidden="true" />
+                    {!collapsed && item.label}
+                    {!collapsed && item.href === "/dashboard" && unreadCount > 0 && (
+                      <span className="ml-auto flex">
+                        <Unread count={unreadCount} inverted={active} />
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4 px-2 flex flex-col gap-0.5">
-          {allItems.map((item) => {
-            const active = isActive(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors",
-                  active ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                )}
-              >
-                <Icon size={18} className={cn("shrink-0", active ? "text-primary" : "text-muted-foreground/70")} />
-                <span>{item.label}</span>
-                {item.href === "/dashboard" && unreadCount > 0 && (
-                  <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shrink-0" />}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Logout */}
-        <div className="shrink-0 border-t border-white/6 p-2">
-          <form action={logout}>
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors"
-            >
-              <LogOut size={16} className="shrink-0 text-muted-foreground/70" />
-              <span>Cerrar sesión</span>
-            </button>
-          </form>
+        <div className="shrink-0 px-3 pb-4">
+          {!collapsed && <SeasonalTag />}
+          <button type="button" onClick={openPalette} title="Buscar (Ctrl K)" className={cn(utilRow, collapsed && "justify-center px-0")}>
+            <Search size={19} className="shrink-0" aria-hidden="true" />
+            {collapsed ? <span className="sr-only">Buscar</span> : <>Buscar<span className="ml-auto text-xs">Ctrl K</span></>}
+          </button>
+          <div className={cn("flex items-center", collapsed && "flex-col")}>
+            <form action={logout} className="flex-1">
+              <button type="submit" title="Cerrar sesión" className={cn(utilRow, collapsed && "justify-center px-0")}>
+                <LogOut size={19} className="shrink-0" aria-hidden="true" />
+                {collapsed ? <span className="sr-only">Cerrar sesión</span> : "Cerrar sesión"}
+              </button>
+            </form>
+            <PushManager />
+          </div>
         </div>
       </aside>
 
-      {/* ── MOBILE TOP BAR ── */}
-      <header
-        className="lg:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between h-14 px-4 bg-gocs-carbon/95 backdrop-blur border-b print:hidden"
-        style={{ borderBottomColor: "oklch(0.42 0.14 155 / 25%)" }}
-      >
-        <div className="flex items-center gap-2">
-          <GocsWordmark />
-          <span className="text-sm opacity-60 select-none">🎄</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {unreadCount > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-              {unreadCount > 9 ? "9+" : unreadCount}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((o) => !o)}
-            aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"}
-            className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors"
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
+      {/* ── BARRA SUPERIOR (teléfono) ── */}
+      <header className="fixed inset-x-0 top-0 z-40 flex h-15 items-center gap-1 bg-card pr-2 pl-4 lg:hidden print:hidden">
+        <Link href="/" aria-label="Ir a la web del G.O.C.S." className="shrink-0">
+          <Image src="/img/parche.png" alt="" width={36} height={36} className="size-9 object-contain" priority />
+        </Link>
+        <p className="font-heading ml-2 min-w-0 flex-1 truncate text-[1.6rem]! leading-none! font-black! uppercase!">
+          {menuOpen ? "Menú" : currentTitle}
+        </p>
+        <Unread count={unreadCount} />
+        <button type="button" onClick={openPalette} aria-label="Buscar" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground">
+          <Search size={21} />
+        </button>
+        <PushManager />
       </header>
 
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 top-14 z-30 bg-gocs-carbon/98 overflow-y-auto print:hidden">
-          <div className="mx-4 mt-4 mb-2 rounded-xl px-4 py-3 text-center" style={{ background: "linear-gradient(135deg, oklch(0.18 0.04 160), oklch(0.16 0.03 25 / 40%))", border: "1px solid oklch(0.42 0.14 155 / 30%)" }}>
-            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "oklch(0.78 0.18 85)" }}>🎄 Navidad 2026 · Felices Fiestas 🎄</p>
-          </div>
-          <nav className="flex flex-col gap-1 p-4">
-            {allItems.map((item) => {
-              const active = isActive(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex items-center gap-4 rounded-xl px-4 py-3.5 text-sm font-medium transition-colors",
-                    active ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                  )}
-                >
-                  <Icon size={20} className={cn("shrink-0", active ? "text-primary" : "text-muted-foreground/60")} />
-                  <span className="text-base">{item.label}</span>
-                  {active && <span className="ml-auto h-2 w-2 rounded-full bg-primary shrink-0" />}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="border-t border-white/6 p-4">
-            <form action={logout}>
-              <button type="submit" className="flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-base font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-colors">
-                <LogOut size={20} className="shrink-0" />
-                Cerrar sesión
-              </button>
-            </form>
+      {/* ── MENÚ COMPLETO (teléfono) ── */}
+      {menuOpen && (
+        <div id="menu-movil" className="fixed inset-x-0 top-15 bottom-0 z-30 overflow-y-auto bg-background px-4 pt-5 pb-28 lg:hidden print:hidden">
+          <div className="flex min-h-full flex-col gap-5">
+            {canMando && (
+              <div className="rounded-xl bg-card">
+                <PortalSwitch inMando={inMando} onNavigate={() => setMenuOpen(false)} />
+              </div>
+            )}
+            {inMando ? (
+              <AdminNavMobile instructorOnly={instructorOnly} pendingCount={pendingCount} onNavigate={() => setMenuOpen(false)} />
+            ) : (
+              <nav aria-label="Portal del Operador" className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const active = isActive(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn("flex min-h-13 items-center gap-4 rounded-xl px-4 text-base", active && "bg-primary font-semibold text-white")}
+                    >
+                      <Icon size={21} aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
+            <div className="mt-auto">
+              <SeasonalTag />
+              <form action={logout}>
+                <button type="submit" className="flex min-h-13 w-full items-center gap-4 rounded-xl px-4 text-base text-muted-foreground">
+                  <LogOut size={21} aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Mobile bottom tabs */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-gocs-carbon/95 backdrop-blur border-t border-white/6 pb-safe print:hidden">
-        <div className="grid h-16" style={{ gridTemplateColumns: `repeat(${bottomItems.length}, 1fr)` }}>
-          {bottomItems.map((item) => {
-            const active = isActive(item.href);
+      {/* ── PESTAÑAS INFERIORES (teléfono) ── */}
+      <nav
+        aria-label="Secciones principales"
+        className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-card px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden print:hidden"
+      >
+        <div className="grid auto-cols-fr grid-flow-col gap-1">
+          {tabs.map((item) => {
+            const active = !menuOpen && isActive(item.href);
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors",
-                  active ? "text-primary" : "text-muted-foreground/60 hover:text-muted-foreground"
+                  "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs",
+                  active ? "bg-primary font-semibold text-white" : "text-muted-foreground"
                 )}
               >
-                <Icon size={20} className={cn("shrink-0", active && "drop-shadow-[0_0_6px_oklch(0.52_0.20_25)]")} />
-                <span>{item.label}</span>
+                <Icon size={20} aria-hidden="true" />
+                {item.label}
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            className={cn(
+              "flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs",
+              menuOpen || !tabActive ? "bg-primary font-semibold text-white" : "text-muted-foreground"
+            )}
+          >
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+            {menuOpen ? "Cerrar" : "Más"}
+          </button>
         </div>
       </nav>
 
-      {/* ── MAIN CONTENT ── */}
+      {/* ── CONTENIDO ── */}
       <main
         id="main-content"
-        className="flex-1 px-4 pb-24 lg:pb-8 pt-16 lg:pt-8 max-w-full lg:mr-56"
+        className={cn(
+          "min-w-0 flex-1 px-4 pt-19 pb-28 transition-[margin] duration-200 lg:px-9 lg:pt-7 lg:pb-12 print:m-0 print:p-0",
+          collapsed ? "lg:ml-18" : "lg:ml-60"
+        )}
       >
-        <div className={fullWidth ? "w-full" : "mx-auto max-w-5xl"}>
-          {children}
-        </div>
+        <div className={fullWidth ? "w-full" : "mx-auto max-w-[80rem]"}>{children}</div>
       </main>
     </>
   );

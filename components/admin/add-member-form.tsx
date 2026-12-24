@@ -43,55 +43,55 @@ export function AddMemberForm() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        className="inline-flex min-h-10 items-center rounded-[0.625rem] bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
       >
-        + Añadir operador
+        Añadir operador
       </button>
     );
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "#00000088", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 28, width: "100%", maxWidth: 440 }}>
-        <h3 style={{ fontFamily: "'Sofia Sans Extra Condensed', sans-serif", fontWeight: 900, fontSize: "1.4rem", letterSpacing: "0.06em", marginBottom: 20 }}>
-          NUEVO OPERADOR
+    <div style={{ position: "fixed", inset: 0, background: "oklch(0.08 0.006 211 / 72%)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 18, padding: 24, color: "var(--foreground)", width: "100%", maxWidth: 440 }}>
+        <h3 style={{ fontFamily: "'Sofia Sans Extra Condensed', sans-serif", fontWeight: 900, fontSize: "1.9rem", marginBottom: 20 }}>
+          Nuevo operador
         </h3>
 
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Callsign *</label>
-              <input name="callsign" required placeholder="DUSTY" className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+              <label className="text-sm font-medium">Callsign *</label>
+              <input name="callsign" required placeholder="DUSTY" className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nombre real</label>
-              <input name="nombre" placeholder="Victor" className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Designación</label>
-              <input name="designacion" placeholder="E-14" className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Cargo</label>
-              <input name="cargo" placeholder="Fusilero" className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" />
+              <label className="text-sm font-medium">Nombre real</label>
+              <input name="nombre" placeholder="Victor" className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base" />
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Escuadra *</label>
+              <label className="text-sm font-medium">Designación</label>
+              <input name="designacion" placeholder="E-14" className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base" />
+            </div>
+            <div>
+              <label className="text-sm font-medium">Cargo</label>
+              <input name="cargo" placeholder="Fusilero" className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base" />
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div>
+              <label className="text-sm font-medium">Escuadra *</label>
               <select name="escuadra" required value={escuadra} onChange={(e) => setEscuadra(e.target.value)}
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base">
                 {ESCUADRAS.map((e) => <option key={e.value} value={e.value}>{e.label}</option>)}
               </select>
             </div>
             {escuadra === "echo" && (
               <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Equipo</label>
-                <select name="equipo" className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                <label className="text-sm font-medium">Equipo</label>
+                <select name="equipo" className="mt-1 w-full rounded-[0.625rem] border border-input bg-background px-3 py-2.5 text-base">
                   <option value="">— Sin equipo —</option>
                   <option value="red">Echo Red</option>
                   <option value="green">Echo Green</option>

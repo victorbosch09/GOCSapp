@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getPayrollRuns, getPayrollSettings } from "@/lib/data/admin";
 import { formatCredits, formatDate, formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,19 +16,13 @@ export default async function AdminNominaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl">Nómina semanal</h1>
-          <p className="text-muted-foreground">
-            Corre automáticamente cada semana. Usá el botón como respaldo manual.
-          </p>
-        </div>
+      <PageHeader area="mando" title="Nómina semanal" description="Corre automáticamente cada semana. Usa el botón como respaldo manual.">
         <PayrollRunButton />
-      </div>
+      </PageHeader>
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Configuración</CardTitle>
+          <CardTitle>Configuración</CardTitle>
           <CardDescription>Sueldo por rango se edita en /admin/rangos.</CardDescription>
         </CardHeader>
         <CardContent>{settings && <PayrollSettingsForm settings={settings} />}</CardContent>
@@ -36,7 +31,7 @@ export default async function AdminNominaPage() {
       {runs.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Evolución del gasto semanal</CardTitle>
+            <CardTitle>Evolución del gasto semanal</CardTitle>
             <CardDescription>Total pagado por corrida, de más vieja a más nueva.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -53,7 +48,7 @@ export default async function AdminNominaPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Historial de ejecuciones</CardTitle>
+          <CardTitle>Historial de ejecuciones</CardTitle>
           <CardDescription>Últimas {runs.length} corridas.</CardDescription>
         </CardHeader>
         <CardContent>

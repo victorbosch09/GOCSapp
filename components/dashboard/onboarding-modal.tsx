@@ -16,15 +16,15 @@ import { GocsPatch } from "@/components/brand/logo";
 const STEPS = [
   {
     title: "Bienvenido al portal del G.O.C.S.",
-    body: "Este es tu portal de operador. Acá vas a ver tu rango, tu saldo en créditos y todo tu historial — de un vistazo.",
+    body: "Este es tu portal de operador. Aquí vas a ver tu rango, tu saldo en créditos y todo tu historial — de un vistazo.",
   },
   {
     title: "Tienda e inventario",
-    body: "En Tienda comprás armamento y equipo con tus créditos. Todo lo que comprás queda en tu inventario (acá en el portal) y podés revenderlo si cambiás de idea.",
+    body: "En Tienda compras armamento y equipo con tus créditos. Todo lo que compras queda en tu inventario (aquí en el portal) y puedes revenderlo si cambiás de idea.",
   },
   {
     title: "Asistencia y Entrenamiento",
-    body: "Respondé tu asistencia a entrenamientos y operaciones en Asistencia — condiciona tu sueldo semanal. En Entrenamiento vas armando tu hoja de vida con evaluaciones y podés estudiar el material del clan.",
+    body: "Responde tu asistencia a entrenamientos y operaciones en Asistencia — condiciona tu sueldo semanal. En Entrenamiento vas armando tu hoja de vida con evaluaciones y puedes estudiar el material del clan.",
   },
   {
     title: "Equipo",

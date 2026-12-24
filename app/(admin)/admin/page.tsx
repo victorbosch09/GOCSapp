@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
+import { StatGrid } from "@/components/portal/stat-grid";
 import Link from "next/link";
 import { getAllProfiles, getPayrollRuns, getAuditLog } from "@/lib/data/admin";
 import { formatCredits, formatDateTime } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ApproveButton } from "@/components/admin/approve-button";
 
 export const metadata: Metadata = { title: "Mando — G.O.C.S." };
@@ -17,6 +18,7 @@ const QUICK_ACTIONS = [
   { href: "/admin/notificaciones", label: "Enviar Notificación", desc: "Avisos al clan" },
   { href: "/admin/sanciones", label: "Aplicar Sanción", desc: "Registro de faltas disciplinarias" },
   { href: "/admin/calendario", label: "Crear Evento", desc: "Eventos y operaciones del clan" },
+  { href: "/admin/metricas/evaluar", label: "Evaluar sesión", desc: "Hoja del evaluador" },
 ];
 
 export default async function AdminOverviewPage() {
@@ -34,117 +36,102 @@ export default async function AdminOverviewPage() {
   const recentAudit = audit.slice(0, 6);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Panel de Mando</h1>
-        <p className="text-muted-foreground">Resumen operativo del G.O.C.S.</p>
+    <div className="flex flex-col gap-7">
+      <PageHeader area="mando" title="Panel de Mando" description="Resumen operativo del G.O.C.S.">
+        <Button asChild variant="outline"><Link href="/admin/notificaciones">Enviar notificación</Link></Button>
+        <Button asChild><Link href="/admin/calendario">Crear evento</Link></Button>
+      </PageHeader>
+
+      <StatGrid
+        stats={[
+          { label: "Soldados activos", value: activeCount },
+          { label: "Plana de mando", value: commandStaffCount },
+          { label: "Pendientes de aprobación", value: pending.length },
+          { label: "Instructores", value: instructorCount },
+        ]}
+      />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Postulaciones pendientes</CardTitle>
+            <CardDescription>
+              {pending.length === 0
+                ? "Nadie espera aprobación."
+                : `${pending.length} operador${pending.length !== 1 ? "es esperan" : " espera"} aprobación.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {pending.length > 0 && (
+              <ul className="divide-y divide-border">
+                {pending.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-3 first:pt-0">
+                    <span className="font-semibold">{p.callsign}</span>
+                    <ApproveButton profileId={p.id} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button asChild variant="link" className="px-0!">
+              <Link href="/admin/soldados">Ver todos los soldados</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <section className="sup-rojo flex flex-col gap-3 rounded-2xl p-5">
+          <h2 className="text-[1.65rem] leading-none">Última nómina</h2>
+          {lastRun ? (
+            <>
+              <p className="stat-number text-[4rem]! tabular-nums">{formatCredits(lastRun.total_amount)}</p>
+              <p>
+                {lastRun.profiles_paid} soldados pagados. {formatDateTime(lastRun.run_at)}
+              </p>
+            </>
+          ) : (
+            <p>Todavía no se ejecutó ninguna nómina.</p>
+          )}
+          <Button asChild className="mt-1 self-start">
+            <Link href="/admin/nomina">Ir a nómina</Link>
+          </Button>
+        </section>
       </div>
 
-      {/* Stat tiles */}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: "Soldados activos", value: activeCount, accent: false },
-          { label: "Pendientes de aprobación", value: pending.length, accent: pending.length > 0 },
-          { label: "Plana de mando", value: commandStaffCount, accent: false },
-          { label: "Instructores", value: instructorCount, accent: false },
-        ].map((s) => (
-          <div key={s.label} className="stat-tile">
-            <p className="stat-tile-label">{s.label}</p>
-            <p className={`stat-tile-value ${s.accent ? "text-gocs-red" : ""}`}>{s.value}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Quick actions */}
-      <div>
-        <p className="section-header">Acciones rápidas</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section>
+        <h2 className="section-header">Acciones rápidas</h2>
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {QUICK_ACTIONS.map((a) => (
-            <Link key={a.href} href={a.href} className="card-tactical p-4 block group hover:border-primary/40 transition-colors">
-              <p className="font-heading text-sm tracking-wide group-hover:text-primary transition-colors">{a.label}</p>
-              <p className="text-xs text-muted-foreground mt-1">{a.desc}</p>
+            <Link key={a.href} href={a.href} className="rounded-2xl bg-card p-5 transition-colors hover:bg-secondary">
+              <p className="font-semibold">{a.label}</p>
+              <p className="text-sm text-muted-foreground">{a.desc}</p>
             </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Pending approvals */}
-      {pending.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-base">Postulaciones pendientes</CardTitle>
-            <CardDescription>{pending.length} operador{pending.length !== 1 ? "es" : ""} esperando aprobación.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {pending.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-2 rounded-md border border-border/60 px-3 py-2"
-              >
-                <span className="font-medium">{p.callsign}</span>
-                <ApproveButton profileId={p.id} />
-              </div>
-            ))}
-            <Button asChild variant="link" className="self-start px-0 text-muted-foreground">
-              <Link href="/admin/soldados">Ver todos los soldados →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Last payroll */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-base">Última nómina</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            {lastRun ? (
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="stat-tile py-3">
-                  <p className="stat-tile-value text-xl">{lastRun.profiles_paid}</p>
-                  <p className="stat-tile-label">Soldados pagados</p>
-                </div>
-                <div className="stat-tile py-3 col-span-2">
-                  <p className="stat-tile-value text-xl text-emerald-400">{formatCredits(lastRun.total_amount)}</p>
-                  <p className="stat-tile-label">Total · {formatDateTime(lastRun.run_at)}</p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">Todavía no se ejecutó ninguna nómina.</p>
-            )}
-            <Button asChild variant="link" className="self-start px-0 text-muted-foreground">
-              <Link href="/admin/nomina">Ir a nómina →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Recent audit */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-base">Actividad reciente</CardTitle>
-            <CardDescription>Últimas acciones del mando.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-1.5">
-            {recentAudit.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sin actividad registrada.</p>
-            ) : (
-              recentAudit.map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between gap-2 text-sm border-b border-border/30 pb-1.5 last:border-0 last:pb-0">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Badge variant="outline" className="shrink-0 text-xs">{entry.action}</Badge>
-                    <span className="truncate text-muted-foreground">{entry.detail ?? "—"}</span>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">{formatDateTime(entry.created_at)}</span>
-                </div>
-              ))
-            )}
-            <Button asChild variant="link" className="self-start px-0 text-muted-foreground mt-1">
-              <Link href="/admin/auditoria">Ver auditoría completa →</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Actividad reciente</CardTitle>
+          <CardDescription>Últimas acciones del mando.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {recentAudit.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin actividad registrada.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {recentAudit.map((entry) => (
+                <li key={entry.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 first:pt-0">
+                  <span className="w-40 font-semibold break-words">{entry.action}</span>
+                  <span className="min-w-48 flex-1 text-muted-foreground">{entry.detail ?? "—"}</span>
+                  <span className="text-sm text-muted-foreground">{formatDateTime(entry.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button asChild variant="link" className="px-0!">
+            <Link href="/admin/auditoria">Ver auditoría completa</Link>
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

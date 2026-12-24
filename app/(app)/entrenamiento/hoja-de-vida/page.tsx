@@ -41,15 +41,15 @@ export default async function HojaDeVidaPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6 print-sheet">
       <div className="flex items-center justify-between print:hidden">
         <p className="text-sm text-muted-foreground">
-          Vista imprimible. Usá el botón para guardarla como PDF (el diálogo de impresión del
+          Vista imprimible. Usa el botón para guardarla como PDF (el diálogo de impresión del
           navegador tiene la opción &quot;Guardar como PDF&quot;).
         </p>
         <PrintButton />
       </div>
 
       <div className="border-b border-border/60 pb-4">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">G.O.C.S. — Hoja de vida</p>
-        <h1 className="font-heading text-2xl">{profile.callsign}</h1>
+        <p className="text-sm text-muted-foreground">G.O.C.S., hoja de vida</p>
+        <h1 className="my-1 text-[4rem]">{profile.callsign}</h1>
         <p className="text-sm text-muted-foreground">
           {rankLabel(profile)} {profile.squad ? `· Escuadra ${profile.squad}` : ""} · Ingresó el{" "}
           {formatDate(profile.join_date)} ({daysSince(profile.join_date)} días en el clan)

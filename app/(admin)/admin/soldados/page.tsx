@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getAllProfiles, getRanks, getAuditLog } from "@/lib/data/admin";
 import { requireCommandStaff } from "@/lib/data/profile";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,15 +18,10 @@ export default async function AdminSoldadosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Soldados</h1>
-        <p className="text-muted-foreground">
-          Vista global: rango, escuadra, saldo y estado de aprobación.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Soldados" description="Vista global: rango, escuadra, saldo y estado de aprobación." />
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Roster completo</CardTitle>
+          <CardTitle>Roster completo</CardTitle>
           <CardDescription>{profiles.length} perfiles registrados.</CardDescription>
         </CardHeader>
         <CardContent>

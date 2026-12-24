@@ -6,20 +6,20 @@ export function LeaderboardCard({ entries }: { entries: QuizLeaderboardEntry[] }
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">🏆 Ranking de quizzes</CardTitle>
+        <CardTitle>Ranking de quizzes</CardTitle>
         <CardDescription>Top del clan por quizzes aprobados y promedio de puntaje.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col">
         {entries.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía nadie rindió un quiz.</p>
         ) : (
           entries.map((e, i) => (
             <div
               key={e.profile_id}
-              className="flex items-center justify-between gap-2 rounded-md border border-border/60 p-2.5 text-sm"
+              className="flex items-center justify-between gap-3 border-t border-border py-3 text-sm first:border-0 first:pt-0"
             >
               <div className="flex items-center gap-2">
-                <span className="w-5 text-center font-heading text-muted-foreground">{i + 1}</span>
+                <span className="w-7 font-heading text-lg text-muted-foreground">{i + 1}</span>
                 <span className="font-medium">{e.callsign}</span>
                 {e.squad && <span className="text-xs text-muted-foreground">{e.squad}</span>}
               </div>

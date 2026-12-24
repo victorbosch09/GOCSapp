@@ -270,7 +270,7 @@ function NewExpenseDialog() {
   function submit() {
     const base = Number(baseAmount);
     if (!name.trim() || !category || !base || base < 0) {
-      toast.error("Completá nombre, categoría y monto base.");
+      toast.error("Completa nombre, categoría y monto base.");
       return;
     }
     startTransition(async () => {

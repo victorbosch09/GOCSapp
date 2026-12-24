@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { WeaponRentalsPanel } from "@/components/admin/weapon-rentals-panel";
 
@@ -24,17 +25,12 @@ export default async function AdminArmeriaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Armería — Rentas de Equipo</h1>
-        <p className="text-muted-foreground text-sm">
-          Registro de armamento, vehículos y equipo prestado a operadores. Cada renta tiene fecha de vencimiento.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Armería" description="Registro de armamento, vehículos y equipo prestado a operadores. Cada renta tiene fecha de vencimiento." />
 
       {migrationPending && (
         <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-400">
           <strong className="font-semibold">Migración pendiente.</strong> La tabla{" "}
-          <code className="font-mono text-xs">weapon_rentals</code> no existe aún. Ejecutá{" "}
+          <code className="font-mono text-xs">weapon_rentals</code> no existe aún. Ejecuta{" "}
           <code className="font-mono text-xs">supabase/migrations/20260101000042_insurance_rentals_multipliers.sql</code>{" "}
           en el SQL Editor de Supabase para habilitar esta sección.
         </div>

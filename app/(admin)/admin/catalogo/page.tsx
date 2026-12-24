@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getFullCatalog } from "@/lib/data/catalog";
 import { getRanks } from "@/lib/data/admin";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,16 +12,10 @@ export default async function AdminCatalogoPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Catálogo de tienda</h1>
-        <p className="text-muted-foreground">
-          Los cambios se reflejan en vivo en la tienda de todos los soldados conectados. Las
-          imágenes se recortan automáticamente a 512×512 PNG con fondo transparente.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Catálogo de tienda" description="Los cambios se reflejan en vivo en la tienda de todos los soldados conectados. Las imágenes se recortan automáticamente a 512×512 PNG con fondo transparente." />
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Precio, stock, imagen y rango mínimo</CardTitle>
+          <CardTitle>Precio, stock, imagen y rango mínimo</CardTitle>
           <CardDescription>Click en el cuadro de imagen para subir una nueva.</CardDescription>
         </CardHeader>
         <CardContent>

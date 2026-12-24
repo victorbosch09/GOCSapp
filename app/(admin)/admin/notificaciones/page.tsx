@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { headers } from "next/headers";
 import { getAllProfiles, getRecentNotifications, getIntegrationSettings } from "@/lib/data/admin";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -23,30 +24,30 @@ export default async function AdminNotificacionesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Notificaciones</h1>
-        <p className="text-muted-foreground">A todos, a una escuadra o a un soldado específico.</p>
+      <PageHeader area="mando" title="Notificaciones" description="A todos, a una escuadra o a un soldado específico." />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Nueva notificación</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <NotificationForm profiles={profiles.filter((p) => p.approved)} squads={squads} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Enviadas recientemente</CardTitle>
+            <CardDescription>{notifications.length} registros.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <NotificationList notifications={notifications} />
+          </CardContent>
+        </Card>
       </div>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Nueva notificación</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <NotificationForm profiles={profiles.filter((p) => p.approved)} squads={squads} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Enviadas recientemente</CardTitle>
-          <CardDescription>{notifications.length} registros.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <NotificationList notifications={notifications} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Integración con Discord</CardTitle>
+          <CardTitle>Integración con Discord</CardTitle>
           <CardDescription>Espejo opcional de eventos y notificaciones en un canal del servidor.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -55,7 +56,7 @@ export default async function AdminNotificacionesPage() {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Webhook de asistencia (Apollo)</CardTitle>
+          <CardTitle>Webhook de asistencia (Apollo)</CardTitle>
           <CardDescription>Recibe una marca de &quot;asiste en Discord&quot; desde afuera, si algo se la manda.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -65,6 +66,7 @@ export default async function AdminNotificacionesPage() {
           />
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

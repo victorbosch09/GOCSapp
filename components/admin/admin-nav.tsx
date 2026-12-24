@@ -3,154 +3,174 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ADMIN_AUDIT, ADMIN_HOME, activeAdminHref, adminGroupsFor } from "@/components/admin/admin-links";
 
-const GROUPS: { label: string; links: { href: string; label: string }[] }[] = [
-  {
-    label: "General",
-    links: [
-      { href: "/admin", label: "Resumen" },
-      { href: "/admin/auditoria", label: "Auditoría" },
-    ],
-  },
-  {
-    label: "Roster",
-    links: [
-      { href: "/admin/soldados", label: "Soldados" },
-      { href: "/admin/rangos", label: "Rangos" },
-      { href: "/admin/operaciones-masivas", label: "Lote" },
-    ],
-  },
-  {
-    label: "Economía",
-    links: [
-      { href: "/admin/tesoreria", label: "Tesorería" },
-      { href: "/admin/catalogo", label: "Catálogo" },
-      { href: "/admin/movimientos", label: "Movimientos" },
-      { href: "/admin/contratos", label: "Contratos" },
-      { href: "/admin/nomina", label: "Nómina" },
-      { href: "/admin/mercado", label: "Mercado Internacional" },
-      { href: "/admin/gastos", label: "Gastos Recurrentes" },
-    ],
-  },
-  {
-    label: "Operaciones",
-    links: [
-      { href: "/admin/calendario", label: "Calendario" },
-      { href: "/admin/asistencia", label: "Asistencia" },
-      { href: "/admin/notificaciones", label: "Notificaciones" },
-      { href: "/admin/armeria", label: "Armería" },
-    ],
-  },
-  {
-    label: "Entrenamiento",
-    links: [
-      { href: "/admin/entrenamiento", label: "Entrenamiento" },
-      { href: "/admin/metricas", label: "Métricas" },
-      { href: "/admin/metricas/evaluar", label: "Evaluar" },
-    ],
-  },
-  {
-    label: "Contenido",
-    links: [
-      { href: "/admin/blog", label: "Blog" },
-      { href: "/admin/organigrama", label: "Organigrama" },
-    ],
-  },
-];
+const ROW = "flex min-h-10 w-full items-center gap-3 rounded-[0.625rem] px-3 text-left text-[0.94rem] transition-colors";
 
-const INSTRUCTOR_LINKS = ["/admin/entrenamiento"];
-
-export function AdminNav({ instructorOnly = false }: { instructorOnly?: boolean }) {
-  const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-
-  const groups = instructorOnly
-    ? GROUPS.map((g) => ({ ...g, links: g.links.filter((l) => INSTRUCTOR_LINKS.includes(l.href)) })).filter(
-        (g) => g.links.length > 0
-      )
-    : GROUPS;
-
-  /* icon-only: show first letter of active link */
-  const activeHref = groups.flatMap((g) => g.links).find((l) =>
-    l.href === "/admin" ? pathname === "/admin" : pathname.startsWith(l.href)
-  )?.href;
-
+function PendingDot({ count, active }: { count: number; active?: boolean }) {
+  if (count <= 0) return null;
   return (
-    <nav
+    <span
+      aria-label={`${count} postulaciones pendientes`}
       className={cn(
-        "shrink-0 flex flex-col gap-1 transition-[width] duration-200 overflow-hidden",
-        collapsed ? "lg:w-8" : "lg:w-48",
-        "overflow-x-auto lg:overflow-visible"
+        "ml-auto min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-semibold",
+        active ? "bg-white text-background" : "bg-primary text-white"
       )}
     >
-      {/* Toggle button */}
-      <div className="hidden lg:flex justify-end mb-2">
-        <button
-          type="button"
-          onClick={() => setCollapsed((c) => !c)}
-          aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-white/8 hover:text-foreground transition-colors"
-        >
-          {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
-        </button>
-      </div>
+      {count}
+    </span>
+  );
+}
 
-      {/* Full nav */}
-      {!collapsed && (
-        <div className="flex flex-col gap-4">
-          {groups.map((group) => (
-            <div key={group.label} className="flex flex-col gap-1">
-              <p className="px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
-                {group.label}
-              </p>
-              {group.links.map((link) => {
-                const active =
-                  link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                      "shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground flex items-center gap-2",
-                      active && "bg-primary/15 text-foreground"
-                    )}
-                  >
-                    {active && <span className="h-3.5 w-0.5 rounded-full bg-primary shrink-0" />}
-                    {link.label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+/** Menú del Panel de Mando para escritorio: vive dentro de la barra lateral. */
+export function AdminNav({
+  instructorOnly = false,
+  collapsed = false,
+  pendingCount = 0,
+}: {
+  instructorOnly?: boolean;
+  collapsed?: boolean;
+  pendingCount?: number;
+}) {
+  const pathname = usePathname();
+  const active = activeAdminHref(pathname);
+  const groups = adminGroupsFor(instructorOnly);
+  const activeGroup = groups.find((g) => g.links.some((l) => l.href === active))?.label ?? null;
+  // `undefined` = seguir a la página; un valor = lo que abrió o cerró la persona.
+  const [manual, setManual] = useState<{ path: string; group: string | null } | null>(null);
+  const openGroup = manual && manual.path === pathname ? manual.group : activeGroup;
+
+  function single(item: typeof ADMIN_HOME, count = 0) {
+    const on = active === item.href;
+    const Icon = item.icon;
+    return (
+      <Link
+        href={item.href}
+        title={collapsed ? item.label : undefined}
+        aria-label={collapsed ? item.label : undefined}
+        aria-current={on ? "page" : undefined}
+        className={cn(
+          ROW,
+          collapsed && "justify-center px-0",
+          on ? "bg-primary font-semibold text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+        )}
+      >
+        <Icon size={19} className="shrink-0" aria-hidden="true" />
+        {!collapsed && item.label}
+        {!collapsed && <PendingDot count={count} active={on} />}
+      </Link>
+    );
+  }
+
+  return (
+    <nav aria-label="Panel de Mando" className="flex flex-col gap-0.5">
+      {!instructorOnly && single(ADMIN_HOME, pendingCount)}
+      {groups.map((g) => {
+        const Icon = g.icon;
+        const isActiveGroup = g.label === activeGroup;
+        if (collapsed) {
+          return (
+            <Link
+              key={g.label}
+              href={g.links[0].href}
+              title={g.label}
+              aria-label={g.label}
+              className={cn(
+                ROW,
+                "justify-center px-0",
+                isActiveGroup ? "bg-primary text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              )}
+            >
+              <Icon size={19} aria-hidden="true" />
+            </Link>
+          );
+        }
+        const open = openGroup === g.label;
+        return (
+          <div key={g.label}>
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setManual({ path: pathname, group: open ? null : g.label })}
+              className={cn(ROW, "hover:bg-secondary hover:text-foreground", open ? "text-foreground" : "text-muted-foreground")}
+            >
+              <Icon size={19} className={cn("shrink-0", isActiveGroup && "text-blue-400")} aria-hidden="true" />
+              {g.label}
+              <ChevronDown size={16} aria-hidden="true" className={cn("ml-auto transition-transform", open && "rotate-180")} />
+            </button>
+            {open && (
+              <ul className="mt-0.5 mb-1.5 flex flex-col gap-0.5">
+                {g.links.map((l) => {
+                  const on = l.href === active;
+                  return (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        aria-current={on ? "page" : undefined}
+                        className={cn(
+                          "flex min-h-8.5 items-center rounded-[0.625rem] pr-3 pl-11 text-[0.9rem] transition-colors",
+                          on ? "bg-primary font-semibold text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        )}
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+      {!instructorOnly && single(ADMIN_AUDIT)}
+    </nav>
+  );
+}
+
+/** El mismo menú para el teléfono: todo a la vista, por grupos. */
+export function AdminNavMobile({
+  instructorOnly = false,
+  pendingCount = 0,
+  onNavigate,
+}: {
+  instructorOnly?: boolean;
+  pendingCount?: number;
+  onNavigate?: () => void;
+}) {
+  const active = activeAdminHref(usePathname());
+  const groups = adminGroupsFor(instructorOnly);
+  const cell = (href: string) =>
+    cn(
+      "flex min-h-12.5 items-center rounded-xl px-3.5 py-1.5 text-[0.95rem] leading-tight font-medium",
+      href === active ? "bg-primary text-white" : "bg-card"
+    );
+  return (
+    <nav aria-label="Panel de Mando" className="flex flex-col gap-5">
+      {!instructorOnly && (
+        <div className="grid grid-cols-2 gap-2">
+          <Link href={ADMIN_HOME.href} onClick={onNavigate} aria-current={active === ADMIN_HOME.href ? "page" : undefined} className={cell(ADMIN_HOME.href)}>
+            {ADMIN_HOME.label}
+            <PendingDot count={pendingCount} active={active === ADMIN_HOME.href} />
+          </Link>
+          <Link href={ADMIN_AUDIT.href} onClick={onNavigate} aria-current={active === ADMIN_AUDIT.href ? "page" : undefined} className={cell(ADMIN_AUDIT.href)}>
+            {ADMIN_AUDIT.label}
+          </Link>
         </div>
       )}
-
-      {/* Icon-only: dots for each section when collapsed */}
-      {collapsed && (
-        <div className="hidden lg:flex flex-col items-center gap-3 pt-1">
-          {groups.flatMap((g) => g.links).map((link) => {
-            const active =
-              link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                title={link.label}
-                className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold transition-colors",
-                  active
-                    ? "bg-primary/20 text-primary"
-                    : "text-muted-foreground/50 hover:bg-white/5 hover:text-foreground"
-                )}
-              >
-                {link.label.charAt(0)}
+      {groups.map((g) => (
+        <section key={g.label}>
+          <h2 className="mb-2 text-[1.6rem] leading-none">{g.label}</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {g.links.map((l) => (
+              <Link key={l.href} href={l.href} onClick={onNavigate} aria-current={l.href === active ? "page" : undefined} className={cell(l.href)}>
+                {l.label}
               </Link>
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        </section>
+      ))}
     </nav>
   );
 }

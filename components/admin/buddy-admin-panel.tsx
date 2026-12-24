@@ -204,7 +204,7 @@ function TeamRow({ team }: { team: BuddyTeamFull }) {
                 startTransition(async () => {
                   const result = await graduateBuddyTeam(team.id);
                   if (result?.error) toast.error(result.error);
-                  else toast.success("Trío graduado. Recordá ascender al aspirante desde /admin/soldados.");
+                  else toast.success("Trío graduado. Recuerda ascender al aspirante desde /admin/soldados.");
                 })
               }
             >

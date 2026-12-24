@@ -47,7 +47,7 @@ export function SkillEvalPanel({
   const [success, setSuccess] = useState(false);
 
   function handleAdd() {
-    if (!skillId) { setError("Seleccioná un módulo o curso."); return; }
+    if (!skillId) { setError("Selecciona un módulo o curso."); return; }
     setError(null);
     setSuccess(false);
     startTransition(async () => {

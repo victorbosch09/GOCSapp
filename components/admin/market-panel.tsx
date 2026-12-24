@@ -262,7 +262,7 @@ function AddMarketItemDialog() {
   function submit() {
     const c = Number(cost);
     if (!category.trim() || !name.trim() || !c || c < 1) {
-      toast.error("Completá categoría, nombre y precio.");
+      toast.error("Completa categoría, nombre y precio.");
       return;
     }
     startTransition(async () => {

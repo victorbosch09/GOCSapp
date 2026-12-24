@@ -74,7 +74,7 @@ function EventAttendanceCard({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <CardTitle className="font-heading text-base">{event.title}</CardTitle>
+            <CardTitle>{event.title}</CardTitle>
             <p className="text-sm text-muted-foreground">{formatDateTime(event.start_at)}</p>
           </div>
           <Badge variant={isUpcoming ? "secondary" : "outline"}>
@@ -99,15 +99,15 @@ function EventAttendanceCard({
                 return (
                   <tr
                     key={r.id}
-                    className={`border-t border-border/40 ${r.id === currentProfileId ? "bg-primary/5" : ""}`}
+                    className={`border-t border-border ${r.id === currentProfileId ? "bg-secondary/60" : ""}`}
                   >
-                    <td className="py-1.5 font-medium">
+                    <td className="py-2.5 font-medium">
                       {r.callsign}
                       {r.id === currentProfileId && (
-                        <span className="ml-1.5 text-xs text-muted-foreground">(vos)</span>
+                        <span className="ml-1.5 text-xs text-muted-foreground">(tú)</span>
                       )}
                     </td>
-                    <td className="py-1.5">
+                    <td className="py-2.5">
                       {rsvp ? (
                         <Badge className={RSVP_BADGE[rsvp.response]} variant="secondary">
                           {RSVP_LABEL[rsvp.response]}
@@ -116,7 +116,7 @@ function EventAttendanceCard({
                         <span className="text-muted-foreground">Sin marcar</span>
                       )}
                     </td>
-                    <td className="py-1.5">
+                    <td className="py-2.5">
                       {!isUpcoming ? (
                         real ? (
                           <Badge

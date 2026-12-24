@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/portal/page-header";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireInstructorOrStaff } from "@/lib/data/profile";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,7 +14,7 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">Editar artículo</h1>
+      <PageHeader area="mando" title="Editar artículo" className="mb-7" back={<Link href="/admin/blog" className="mb-2 inline-block text-sm text-muted-foreground underline underline-offset-4">Volver al blog</Link>} />
       <BlogEditor post={post} />
     </div>
   );

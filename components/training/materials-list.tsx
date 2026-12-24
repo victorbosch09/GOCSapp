@@ -45,7 +45,7 @@ export function MaterialsList({ materials }: { materials: TrainingMaterial[] }) 
             href={m.url ?? undefined}
             target="_blank"
             rel="noreferrer"
-            className="rounded-md border border-border/60 p-3 text-sm transition-colors hover:bg-muted/50"
+            className="rounded-xl bg-secondary p-4 text-sm transition-colors hover:bg-border"
           >
             <div className="flex items-center gap-2">
               <span className="font-medium">{m.title}</span>

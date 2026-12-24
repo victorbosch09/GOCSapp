@@ -118,7 +118,7 @@ export function CatalogEditor({
           <NewItemDialog table={table} label={label} />
           {data[table].length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Sin ítems cargados. Se completa progresivamente desde acá.
+              Sin ítems cargados. Se completa progresivamente desde aquí.
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -220,7 +220,7 @@ function NewItemDialog({ table, label }: { table: Table_; label: string }) {
   function submit() {
     const parsedPrice = Number(price);
     if (!category.trim() || !name.trim() || Number.isNaN(parsedPrice)) {
-      toast.error("Completá al menos categoría, nombre y precio.");
+      toast.error("Completa al menos categoría, nombre y precio.");
       return;
     }
     startTransition(async () => {
@@ -236,7 +236,7 @@ function NewItemDialog({ table, label }: { table: Table_; label: string }) {
       if (result?.error) {
         toast.error(result.error);
       } else {
-        toast.success("Ítem agregado con stock 0 — cargá unidades desde la fila.");
+        toast.success("Ítem agregado con stock 0 — carga unidades desde la fila.");
         reset();
         setOpen(false);
       }
@@ -511,7 +511,7 @@ function NewCustomItemDialog({ sectionId, sectionName }: { sectionId: string; se
   function submit() {
     const parsedPrice = Number(price);
     if (!name.trim() || Number.isNaN(parsedPrice)) {
-      toast.error("Completá al menos nombre y precio.");
+      toast.error("Completa al menos nombre y precio.");
       return;
     }
     startTransition(async () => {

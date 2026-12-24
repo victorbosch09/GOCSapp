@@ -55,20 +55,20 @@ export function AttendanceMarker({
           <details
             key={event.id}
             open={i === 0}
-            className="rounded-md border border-border/60 [&_summary::-webkit-details-marker]:hidden"
+            className="rounded-xl border border-border [&_summary::-webkit-details-marker]:hidden"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5">
               <div>
-                <p className="font-medium">{event.title}</p>
-                <p className="text-xs text-muted-foreground">{formatDateTime(event.start_at)}</p>
+                <p className="font-heading text-lg">{event.title}</p>
+                <p className="text-sm text-muted-foreground">{formatDateTime(event.start_at)}</p>
               </div>
               <span className="text-sm text-muted-foreground">
                 {attendedCount}/{roster.length} presentes
               </span>
             </summary>
-            <div className="overflow-x-auto border-t border-border/60 p-3">
+            <div className="border-t border-border px-5 py-3">
               <table className="w-full text-sm">
-                <thead>
+                <thead className="max-sm:hidden">
                   <tr className="text-left text-muted-foreground">
                     <th className="pb-2 font-normal">Operador</th>
                     <th className="pb-2 font-normal">Marcó en Discord</th>
@@ -127,8 +127,8 @@ function AttendanceRow({
   const [pending, startTransition] = useTransition();
 
   return (
-    <tr className="border-t border-border/40">
-      <td className="py-1.5 font-medium">{callsign}</td>
+    <tr className="border-t border-border first:border-0 max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between max-sm:gap-x-3 max-sm:py-3">
+      <td className="py-1.5 font-medium max-sm:w-full">{callsign}</td>
       <td className="py-1.5">
         <Select
           value={rsvp ?? "sin_marcar"}
@@ -142,7 +142,7 @@ function AttendanceRow({
             });
           }}
         >
-          <SelectTrigger size="sm" className="w-36">
+          <SelectTrigger size="sm" className="w-36" aria-label={`Respuesta de ${callsign} en Discord`}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -156,6 +156,7 @@ function AttendanceRow({
       </td>
       <td className="py-1.5">
         <Switch
+          aria-label={`${callsign} asistió realmente`}
           checked={attended}
           disabled={pending}
           onCheckedChange={(checked) => {
@@ -166,6 +167,7 @@ function AttendanceRow({
             });
           }}
         />
+        <span className="ml-2.5 align-middle text-sm text-muted-foreground sm:hidden">Asistió</span>
       </td>
     </tr>
   );

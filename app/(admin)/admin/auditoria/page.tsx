@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getAuditLog } from "@/lib/data/admin";
 import { requireCommandStaff } from "@/lib/data/profile";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -12,17 +13,11 @@ export default async function AdminAuditoriaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Auditoría</h1>
-        <p className="text-muted-foreground">
-          Últimas {entries.length} acciones sensibles del mando: cambios de rango de mando, ajustes
-          manuales, ediciones y borrados de movimientos, borrado de cuentas.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Auditoría" description={<>Últimas {entries.length} acciones sensibles del mando: cambios de rango de mando, ajustes manuales, ediciones y borrados de movimientos, borrado de cuentas.</>} />
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Registro completo</CardTitle>
-          <CardDescription>Buscá por operador o filtrá por tipo de acción.</CardDescription>
+          <CardTitle>Registro completo</CardTitle>
+          <CardDescription>Busca por operador o filtra por tipo de acción.</CardDescription>
         </CardHeader>
         <CardContent>
           <AuditLogTable entries={entries} />

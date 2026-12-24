@@ -1,4 +1,5 @@
 import { requireInstructorOrStaff } from "@/lib/data/profile";
+import { PageHeader } from "@/components/portal/page-header";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MemberPhotoUpload } from "@/components/admin/member-photo-upload";
 import { AddMemberForm } from "@/components/admin/add-member-form";
@@ -41,13 +42,9 @@ export default async function AdminOrganigramaPage() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 }}>
-        <div>
-          <h1 className="text-2xl font-bold">Organigrama</h1>
-          <p className="text-muted-foreground text-sm">Click en cualquier operador para cambiar su foto</p>
-        </div>
+      <PageHeader area="mando" title="Organigrama" description="Toca a un operador para cambiar su foto." className="mb-8">
         <AddMemberForm />
-      </div>
+      </PageHeader>
 
       {ORDER.filter((e) => byEscuadra[e]?.length).map((escuadra) => {
         const members = byEscuadra[escuadra];
@@ -61,14 +58,14 @@ export default async function AdminOrganigramaPage() {
 
         return (
           <div key={escuadra} style={{ marginBottom: 40 }}>
-            <h2 style={{ fontFamily: "'Sofia Sans Extra Condensed', sans-serif", fontWeight: 900, fontSize: "1.3rem", letterSpacing: "0.06em", color: "var(--foreground)", marginBottom: 16 }}>
+            <h2 className="section-header">
               {ESCUADRA_LABEL[escuadra] ?? escuadra.toUpperCase()}
             </h2>
             {hasTeams ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 24 }}>
                 {["red", "green"].filter((eq) => byEquipo[eq]).map((eq) => (
                   <div key={eq}>
-                    <p style={{ fontSize: "0.65rem", color: "var(--muted-foreground)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>
+                    <p className="mb-3 font-semibold text-muted-foreground">
                       {EQUIPO_LABEL[eq] ?? eq}
                     </p>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10 }}>

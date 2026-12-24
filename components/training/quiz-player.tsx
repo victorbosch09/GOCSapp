@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { submitQuizAttempt } from "@/lib/actions/quiz";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -42,10 +41,10 @@ export function QuizList({ quizzes, attempts }: { quizzes: QuizWithMeta[]; attem
         const canRetry = !!done && !passed && q.allow_retry;
         const disabled = !!done && (passed || !q.allow_retry);
         return (
-          <Card key={q.id}>
-            <CardContent className="flex items-center justify-between gap-3 py-3">
+          <div key={q.id} className="border-t border-border first:border-0">
+            <div className="flex items-center justify-between gap-4 py-4">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium">{q.title}</p>
                   <Badge className={DIFFICULTY_BADGE[q.difficulty]} variant="secondary">
                     {DIFFICULTY_LABEL[q.difficulty]}
@@ -58,7 +57,7 @@ export function QuizList({ quizzes, attempts }: { quizzes: QuizWithMeta[]; attem
                       }
                       variant="secondary"
                     >
-                      Ya rendido — {done.score}/{done.total}
+                      Ya rendido: {done.score}/{done.total}
                     </Badge>
                   )}
                 </div>
@@ -66,11 +65,11 @@ export function QuizList({ quizzes, attempts }: { quizzes: QuizWithMeta[]; attem
                 {!done && (
                   <p className="text-xs text-muted-foreground">
                     {q.questions.length} preguntas · Aprobar (≥70%) da +{formatCredits(q.bonus_amount)}
-                    {q.allow_retry ? " — se puede reintentar si no aprobás" : " — un solo intento"}
+                    {q.allow_retry ? ", se puede reintentar si no apruebas" : ", un solo intento"}
                   </p>
                 )}
                 {canRetry && (
-                  <p className="text-xs text-amber-500">
+                  <p className="text-sm text-amber-500">
                     No aprobaste, pero este quiz permite reintentar.
                   </p>
                 )}
@@ -83,8 +82,8 @@ export function QuizList({ quizzes, attempts }: { quizzes: QuizWithMeta[]; attem
               >
                 {canRetry ? "Reintentar" : done ? "Rendido" : "Hacer quiz"}
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         );
       })}
       {activeQuiz && (
@@ -161,12 +160,11 @@ function QuizPlayerModal({
 
         {result ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <p className="text-4xl">{result.passed ? "🏅" : "📋"}</p>
-            <p className="font-heading text-3xl text-gocs-red">
+            <p className="font-heading text-6xl tabular-nums">
               {result.score}/{result.total}
             </p>
             <p className="text-muted-foreground">
-              {Math.round((result.score / result.total) * 100)}% de aciertos —{" "}
+              {Math.round((result.score / result.total) * 100)}% de aciertos:{" "}
               {result.passed ? "Aprobado" : "No aprobado"}
             </p>
             {result.bonusAwarded && (
@@ -188,7 +186,7 @@ function QuizPlayerModal({
             {questions.map((q, qi) => {
               const options = q.options as string[];
               return (
-                <div key={q.id} className="rounded-md border border-border/60 p-3">
+                <div key={q.id} className="rounded-xl bg-secondary p-4">
                   <p className="mb-2 text-sm font-medium">
                     {qi + 1}. {q.question}
                   </p>
@@ -199,10 +197,10 @@ function QuizPlayerModal({
                         type="button"
                         onClick={() => setAnswers((prev) => ({ ...prev, [qi]: oi }))}
                         className={cn(
-                          "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                          "min-h-11 rounded-[0.625rem] border px-3.5 py-2 text-left text-sm transition-colors",
                           answers[qi] === oi
-                            ? "border-gocs-red bg-primary/10"
-                            : "border-border/60 hover:bg-muted/40"
+                            ? "border-foreground bg-foreground font-semibold text-background"
+                            : "border-input hover:bg-border"
                         )}
                       >
                         {opt}

@@ -16,8 +16,8 @@ export function FounderClaimCard() {
           Sin mando registrado todavía
         </CardTitle>
         <CardDescription>
-          Esta instancia del G.O.C.S. no tiene ningún operador con acceso de mando. Si vos armaste
-          este despliegue, reclamá el acceso de fundador para poder aprobar operadores, gestionar
+          Esta instancia del G.O.C.S. no tiene ningún operador con acceso de mando. Si tú armaste
+          este despliegue, reclama el acceso de fundador para poder aprobar operadores, gestionar
           la tienda y el resto del panel de administración. Esto solo funciona una vez.
         </CardDescription>
       </CardHeader>
@@ -28,7 +28,7 @@ export function FounderClaimCard() {
             startTransition(async () => {
               const result = await claimFounderAccess();
               if (result?.error) toast.error(result.error);
-              else toast.success("Acceso de fundador otorgado. Ya sos mando.");
+              else toast.success("Acceso de fundador otorgado. Ya eres mando.");
             })
           }
         >

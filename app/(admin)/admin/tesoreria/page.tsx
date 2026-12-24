@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getTreasury, getTreasuryTransactions, getTreasuryBalanceHistory } from "@/lib/data/treasury";
 import { formatDate } from "@/lib/format";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -16,17 +17,12 @@ export default async function AdminTesoreriaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Tesorería del GOCS</h1>
-        <p className="text-muted-foreground">
-          Presupuesto general de la organización — separado de los saldos individuales. De acá
-          sale la nómina semanal y los gastos de armamento/generales.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Tesorería del GOCS" description="Presupuesto general de la organización: separado de los saldos individuales. De aquí sale la nómina semanal y los gastos de armamento/generales." />
+      {treasury && <TreasuryPanel treasury={treasury} transactions={transactions} />}
       {balanceHistory.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Evolución del saldo</CardTitle>
+            <CardTitle>Evolución del saldo</CardTitle>
             <CardDescription>Balance acumulado semana a semana desde el primer movimiento.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -38,7 +34,6 @@ export default async function AdminTesoreriaPage() {
           </CardContent>
         </Card>
       )}
-      {treasury && <TreasuryPanel treasury={treasury} transactions={transactions} />}
     </div>
   );
 }

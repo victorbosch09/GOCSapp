@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getRanks } from "@/lib/data/admin";
 import { RankEditor } from "@/components/admin/rank-editor";
 
@@ -9,13 +10,7 @@ export default async function AdminRangosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Rangos</h1>
-        <p className="text-muted-foreground">
-          Sueldo semanal, descripción y requisito de ascenso por rango. El nombre y la abreviatura
-          no se editan acá para no romper referencias del historial.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Rangos" description="Sueldo semanal, descripción y requisito de ascenso por rango. El nombre y la abreviatura no se editan aquí para no romper referencias del historial." />
       <RankEditor ranks={ranks} />
     </div>
   );

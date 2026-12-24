@@ -40,7 +40,7 @@ export function DiscordSettingsForm({ settings }: { settings: IntegrationSetting
         />
         <p className="text-xs text-muted-foreground">
           Se crea desde Discord: Configuración del servidor → Integraciones → Webhooks → Nuevo
-          webhook, elegís el canal y copiás la URL acá. No hace falta crear ningún bot. Dejalo
+          webhook, eliges el canal y copias la URL aquí. No hace falta crear ningún bot. Déjalo
           vacío para desactivar.
         </p>
       </div>

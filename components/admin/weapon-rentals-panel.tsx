@@ -49,9 +49,9 @@ export function WeaponRentalsPanel({
   const [pending, startTransition] = useTransition();
 
   function submit() {
-    if (!profileId) { toast.error("Seleccioná un operador."); return; }
-    if (!itemName.trim()) { toast.error("Indicá el nombre del ítem."); return; }
-    if (!expiresAt) { toast.error("Seleccioná una fecha de vencimiento."); return; }
+    if (!profileId) { toast.error("Selecciona un operador."); return; }
+    if (!itemName.trim()) { toast.error("Indica el nombre del ítem."); return; }
+    if (!expiresAt) { toast.error("Selecciona una fecha de vencimiento."); return; }
     startTransition(async () => {
       const r = await createWeaponRental({
         profileId,
@@ -83,7 +83,7 @@ export function WeaponRentalsPanel({
               <Label className="text-xs">Operador</Label>
               <Select value={profileId} onValueChange={setProfileId}>
                 <SelectTrigger className="text-sm">
-                  <SelectValue placeholder="Seleccioná un operador…" />
+                  <SelectValue placeholder="Selecciona un operador…" />
                 </SelectTrigger>
                 <SelectContent>
                   {profiles.map((p) => (

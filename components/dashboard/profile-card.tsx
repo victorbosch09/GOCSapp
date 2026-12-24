@@ -50,7 +50,7 @@ export function ProfileCard({
       if (upErr) { toast.error(upErr.message); return; }
       const { data } = supabase.storage.from("avatars").getPublicUrl(path);
       setAvatarValue(data.publicUrl + `?t=${Date.now()}`);
-      toast.success("Foto cargada. Guardá el perfil para confirmar.");
+      toast.success("Foto cargada. Guarda el perfil para confirmar.");
     } finally {
       setUploading(false);
     }
@@ -60,7 +60,7 @@ export function ProfileCard({
     <Card>
       <CardHeader className="pb-2">
         <CardDescription>Mi perfil</CardDescription>
-        <CardTitle className="font-heading text-base">Bio y avatar</CardTitle>
+        <CardTitle>Bio y avatar</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {editing ? (
@@ -97,7 +97,7 @@ export function ProfileCard({
                 <Input
                   value={avatarValue}
                   onChange={(e) => setAvatarValue(e.target.value)}
-                  placeholder="o pegá un link https://…"
+                  placeholder="o pega un enlace https://…"
                   className="text-xs"
                 />
               </div>
@@ -110,7 +110,7 @@ export function ProfileCard({
                 onChange={(e) => setBioValue(e.target.value)}
                 rows={3}
                 maxLength={500}
-                placeholder="Contá algo sobre vos como operador..."
+                placeholder="Cuenta algo sobre ti como operador..."
               />
             </div>
             <div>
@@ -121,7 +121,7 @@ export function ProfileCard({
                 placeholder="tu_usuario"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Se usa para vincular tu asistencia marcada en Discord con tu perfil acá.
+                Se usa para vincular tu asistencia marcada en Discord con tu perfil aquí.
               </p>
             </div>
             <div className="flex justify-end gap-2">
@@ -158,7 +158,7 @@ export function ProfileCard({
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
               <p className="text-sm text-muted-foreground flex-1">
-                {bio || "Todavía no escribiste nada sobre vos."}
+                {bio || "Todavía no has escrito nada sobre ti."}
               </p>
             </div>
             {discordUsername && (

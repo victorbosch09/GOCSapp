@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getAllEventsAdmin } from "@/lib/data/admin";
 import { getOperatorsForSelect } from "@/lib/actions/events";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -16,13 +17,9 @@ export default async function AdminCalendarioPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-2xl">Calendario</h1>
-          <p className="text-muted-foreground">Entrenamientos, operaciones y fechas de pago.</p>
-        </div>
+      <PageHeader area="mando" title="Calendario" description="Entrenamientos, operaciones y fechas de pago.">
         <CreateEventForm instructors={instructors} />
-      </div>
+      </PageHeader>
 
       {/* Vista calendario igual que la de los soldados */}
       <CalendarGrid
@@ -34,7 +31,7 @@ export default async function AdminCalendarioPage() {
       {/* Tabla CRUD completa para mando */}
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Gestión de eventos</CardTitle>
+          <CardTitle>Gestión de eventos</CardTitle>
           <CardDescription>Editar y eliminar eventos existentes.</CardDescription>
         </CardHeader>
         <CardContent>

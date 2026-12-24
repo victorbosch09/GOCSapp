@@ -98,13 +98,13 @@ export function BulkOpsPanel({
 
   function handleSubmit() {
     if (ids.length === 0) {
-      toast.error("Seleccioná al menos un operador.");
+      toast.error("Selecciona al menos un operador.");
       return;
     }
     startTransition(async () => {
       let result;
       if (tab === "modulos") {
-        if (skillIds.length === 0) { toast.error("Seleccioná al menos un módulo o curso."); return; }
+        if (skillIds.length === 0) { toast.error("Selecciona al menos un módulo o curso."); return; }
         result = await bulkAssignSkills({
           profileIds: ids,
           skillIds,
@@ -113,7 +113,7 @@ export function BulkOpsPanel({
         });
       } else {
         const amt = parseFloat(bonusAmount);
-        if (isNaN(amt) || amt <= 0) { toast.error("Ingresá un monto válido."); return; }
+        if (isNaN(amt) || amt <= 0) { toast.error("Ingresa un monto válido."); return; }
         result = await bulkAwardBonus({ profileIds: ids, amount: amt, detail: bonusDetail, notes: bonusNotes || undefined });
       }
 
@@ -375,7 +375,7 @@ export function BulkOpsPanel({
             {pending
               ? "Aplicando…"
               : ids.length === 0
-              ? "Seleccioná operadores"
+              ? "Selecciona operadores"
               : tab === "modulos" && skillIds.length > 1
               ? `Aplicar ${skillIds.length} cursos a ${ids.length} operador${ids.length !== 1 ? "es" : ""}`
               : `Aplicar a ${ids.length} operador${ids.length !== 1 ? "es" : ""}`}

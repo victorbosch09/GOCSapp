@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/portal/page-header";
 
 export const metadata: Metadata = { title: "Manual del Operador V2 — G.O.C.S." };
 
@@ -94,35 +94,32 @@ export default function ManualPage() {
   return (
     <div className="flex flex-col gap-10 pb-16">
 
-      {/* Header */}
-      <div className="card-tactical p-6 md:p-8">
-        <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-2xl font-bold text-primary">
-            G
-          </div>
-          <div>
-            <h1 className="font-heading text-3xl text-foreground">Manual del Operador</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Versión 2.0 — G.O.C.S. Grupo de Operaciones y Combate Simulado
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Badge variant="outline" className="border-primary/40 text-primary">Clasificado: Interno</Badge>
-              <Badge variant="outline" className="text-muted-foreground">Rev. 2026</Badge>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Manual del Operador"
+        description="Versión 2.0, revisión 2026. G.O.C.S., Grupo de Operaciones y Combate Simulado. Documento interno."
+      />
+
+      <nav aria-label="Índice" className="flex flex-wrap gap-2">
+        {[
+          ["modulos", "Módulos"],
+          ["especialidades", "Especialidades"],
+          ["contratos", "Contratos"],
+          ["economia", "Economía"],
+          ["conducta", "Código de conducta"],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="flex min-h-10 items-center rounded-full bg-card px-4 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">
+            {label}
+          </a>
+        ))}
+      </nav>
 
       {/* Modules */}
-      <section className="flex flex-col gap-4">
-        <p className="section-header">
-          <span className="h-1 w-3 rounded-full bg-primary shrink-0" />
-          Módulos de Entrenamiento
-        </p>
+      <section id="modulos" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 className="section-header">Módulos de Entrenamiento</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {MODULES.map((m) => (
-            <div key={m.cat} className="card-tactical p-4 flex flex-col gap-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-primary">{m.cat}</p>
+            <div key={m.cat} className="card-tactical p-5 flex flex-col gap-3">
+              <p className="font-semibold">{m.cat}</p>
               <ul className="flex flex-col gap-1.5">
                 {m.items.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -137,11 +134,8 @@ export default function ManualPage() {
       </section>
 
       {/* Specialties */}
-      <section className="flex flex-col gap-4">
-        <p className="section-header">
-          <span className="h-1 w-3 rounded-full bg-primary shrink-0" />
-          Especialidades
-        </p>
+      <section id="especialidades" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 className="section-header">Especialidades</h2>
         <div className="flex flex-wrap gap-2">
           {SPECIALTIES.map((s) => (
             <span
@@ -160,48 +154,39 @@ export default function ManualPage() {
       </section>
 
       {/* Contracts */}
-      <section className="flex flex-col gap-4">
-        <p className="section-header">
-          <span className="h-1 w-3 rounded-full bg-primary shrink-0" />
-          Contratos y Niveles de Riesgo
-        </p>
+      <section id="contratos" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 className="section-header">Contratos y Niveles de Riesgo</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {CONTRACTS.map((c) => (
-            <div key={c.risk} className="card-tactical p-4 flex flex-col gap-2">
+            <div key={c.risk} className="card-tactical p-5 flex flex-col gap-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                <span className="font-semibold">
                   Riesgo {c.risk}
                 </span>
-                <span className="font-heading text-sm font-bold text-primary">{c.bonus} cr</span>
+                <span className="font-heading text-base">{c.bonus} cr</span>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">{c.desc}</p>
+              <p className="text-sm text-muted-foreground">{c.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Economy */}
-      <section className="flex flex-col gap-4">
-        <p className="section-header">
-          <span className="h-1 w-3 rounded-full bg-primary shrink-0" />
-          Sistema Económico
-        </p>
+      <section id="economia" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 className="section-header">Sistema Económico</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ECONOMY.map((e) => (
-            <div key={e.title} className="card-tactical p-4 flex flex-col gap-1.5">
+            <div key={e.title} className="card-tactical p-5 flex flex-col gap-1.5">
               <p className="text-sm font-semibold text-foreground">{e.title}</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">{e.detail}</p>
+              <p className="text-sm text-muted-foreground">{e.detail}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Code of Conduct */}
-      <section className="flex flex-col gap-4">
-        <p className="section-header">
-          <span className="h-1 w-3 rounded-full bg-primary shrink-0" />
-          Código de Conducta
-        </p>
+      <section id="conducta" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 className="section-header">Código de Conducta</h2>
         <div className="card-tactical p-5 flex flex-col gap-0">
           {CONDUCT.map((rule, i) => (
             <div key={i} className={`flex items-start gap-3 py-3 ${i < CONDUCT.length - 1 ? "border-b border-border/50" : ""}`}>

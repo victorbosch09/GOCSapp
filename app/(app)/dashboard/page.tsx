@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { BookOpen, Crosshair, ShoppingBag, Users } from "lucide-react";
 import { getCurrentProfile } from "@/lib/data/profile";
 import {
   getOwnTransactions,
@@ -10,7 +13,7 @@ import { getRanks } from "@/lib/data/admin";
 import { getOwnQuizAttempts } from "@/lib/data/quiz";
 import { getOwnEvaluations } from "@/lib/data/training";
 import { nextPaymentDate, formatCredits, formatDate, rankLabel, daysSince } from "@/lib/format";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -41,6 +44,13 @@ const TXN_BADGE: Record<string, string> = {
   Sancion: "bg-destructive/15 text-destructive",
   "Ajuste Manual": "bg-muted text-muted-foreground",
 };
+
+const QUICK_LINKS = [
+  { href: "/entrenamiento", label: "Entrenamiento", sub: "Quizzes y módulos", icon: Crosshair, tone: "sup-fosforo" },
+  { href: "/tienda", label: "Tienda", sub: "Armamento y vehículos", icon: ShoppingBag, tone: "sup-rojo" },
+  { href: "/equipo", label: "Equipo", sub: "Escalafón del clan", icon: Users, tone: "sup-hueso" },
+  { href: "/manual", label: "Manual", sub: "Reglamento V2", icon: BookOpen, tone: "sup-fosforo" },
+];
 
 export default async function DashboardPage() {
   const [
@@ -107,169 +117,179 @@ export default async function DashboardPage() {
 
   const todayStr = new Date().toISOString().split("T")[0];
 
+  const weeklyWage = profile.rank?.weekly_wage ?? 0;
+  // nextPaymentDate() es medianoche del servidor (UTC en Vercel): al mediodía el lunes sigue siendo lunes en la hora del clan.
+  const payDay = new Date(nextPaymentDate().getTime() + 12 * 60 * 60 * 1000);
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-7">
       {!profile.onboarded && <OnboardingModal />}
 
-      {/* ── HERO BANNER ── */}
-      <div
-        className="relative overflow-hidden rounded-xl border border-white/8"
-        style={{ background: "linear-gradient(135deg, oklch(0.16 0.006 240) 0%, oklch(0.13 0.004 240) 60%, oklch(0.52 0.20 25 / 12%) 100%)" }}
-      >
-        {/* red glow top-right */}
-        <div className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative flex flex-col gap-5 p-5 sm:p-7">
-          {/* identity row */}
+      {/* ── IDENTIDAD, SALDO Y PAGO ── */}
+      <section className="sup-rojo -mx-4 -mt-4 flex flex-wrap overflow-hidden rounded-b-3xl lg:mx-0 lg:mt-0 lg:rounded-[1.25rem]">
+        <div className="flex min-w-0 flex-[999_1_26rem] flex-col justify-between gap-7 p-5 lg:p-7">
           <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 shrink-0 border-2 border-primary/50 shadow-[0_0_16px_oklch(0.52_0.20_25/30%)]">
+            <Avatar className="size-20 shrink-0 lg:size-22">
               {profile.avatar_url && <AvatarImage src={profile.avatar_url} alt={profile.callsign} />}
-              <AvatarFallback className="font-heading text-xl bg-muted">{profile.callsign.slice(0, 2).toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="text-4xl">{profile.callsign.slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <h1 className="font-heading text-2xl sm:text-3xl leading-none">{profile.callsign}</h1>
-              <p className="mt-1 text-xs text-muted-foreground uppercase tracking-widest">
-                {rankLabel(profile)}{profile.squad ? ` · ESCUADRA ${profile.squad}` : ""}
+              <h1 className="text-[4rem] break-words lg:text-[5.2rem]">{profile.callsign}</h1>
+              <p className="mt-1.5 text-muted-foreground">
+                {rankLabel(profile)}
+                {profile.squad ? `, escuadra ${profile.squad}` : ""}
               </p>
             </div>
           </div>
-
-          {/* big stats row */}
-          <div className="grid grid-cols-3 divide-x divide-white/8 rounded-lg border border-white/8 bg-black/20">
-            <div className="flex flex-col items-center py-3 px-2 gap-0.5">
-              <p className="font-heading text-xl sm:text-2xl text-gocs-red tabular-nums">{formatCredits(profile.cached_balance)}</p>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Saldo</p>
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
+            <div>
+              <p className="stat-number text-[3.6rem]! tabular-nums lg:text-[4.2rem]!">{formatCredits(profile.cached_balance)}</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">Saldo disponible</p>
             </div>
-            <div className="flex flex-col items-center py-3 px-2 gap-0.5">
-              <p className="font-heading text-xl sm:text-2xl tabular-nums">{daysSince(profile.join_date)}</p>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Días activo</p>
+            <div className="min-w-44 flex-1">
+              <p className="font-semibold">
+                Próximo pago: {formatDate(payDay)}, {formatCredits(weeklyWage)}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Sueldo semanal de tu rango. {daysSince(profile.join_date)} días activo en el clan
+              </p>
             </div>
-            <div className="flex flex-col items-center py-3 px-2 gap-0.5">
-              <p className="font-heading text-xl sm:text-2xl tabular-nums text-amber-400">{profile.login_streak ?? 0}</p>
-              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Racha</p>
-            </div>
-          </div>
-
-          {/* daily reward + next pay */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
             <DailyRewardButton
               alreadyClaimed={profile.last_login_date === todayStr}
               currentStreak={profile.login_streak ?? 0}
             />
-            <p className="text-xs text-muted-foreground">
-              Pago: <span className="text-foreground font-medium">{formatDate(nextPaymentDate())}</span>
-              {" · "}
-              <span className="text-emerald-400 font-medium">{formatCredits(profile.rank?.weekly_wage ?? 0)}</span>
-            </p>
           </div>
+        </div>
+        <Image
+          src="/img/fila-cqb.jpg"
+          alt=""
+          width={720}
+          height={480}
+          priority
+          className="h-36 min-w-0 flex-[1_1_18rem] object-cover lg:h-auto lg:max-h-76"
+        />
+      </section>
+
+      {/* ── LO QUE TOCA AHORA ── */}
+      <div className="grid items-start gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <UpcomingEventsCard events={upcomingEvents} />
+        <div className={upcomingEvents.length === 0 ? "xl:col-span-2" : undefined}>
+          <NotificationCard notifications={notifications} />
         </div>
       </div>
 
-      {/* ── QUICK-ACCESS GRID ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { href: "/entrenamiento", label: "Training",   sub: "Quizzes y módulos",  color: "from-blue-500/10",   dot: "bg-blue-500"    },
-          { href: "/tienda",        label: "Tienda",     sub: "Armamento y vehículos", color: "from-amber-500/10",  dot: "bg-amber-400"   },
-          { href: "/equipo",        label: "Equipo",     sub: "Escalafón del clan", color: "from-emerald-500/10",dot: "bg-emerald-500" },
-          { href: "/manual",        label: "Manual",     sub: "Reglamento V2",      color: "from-purple-500/10", dot: "bg-purple-500"  },
-        ].map((q) => (
-          <a
-            key={q.href}
-            href={q.href}
-            className={`group relative overflow-hidden rounded-xl border border-white/8 bg-gradient-to-br ${q.color} to-transparent p-4 flex flex-col gap-2 hover:border-white/15 transition-colors`}
-          >
-            <span className={`h-2 w-2 rounded-full ${q.dot}`} />
-            <p className="font-heading text-sm leading-none">{q.label}</p>
-            <p className="text-[11px] text-muted-foreground">{q.sub}</p>
-          </a>
-        ))}
+      {/* ── ACCESOS ── */}
+      <nav aria-label="Accesos rápidos" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        {QUICK_LINKS.map((q) => {
+          const Icon = q.icon;
+          return (
+            <Link key={q.href} href={q.href} className="rounded-2xl bg-card p-5 transition-colors hover:bg-secondary">
+              <span className={`mb-3.5 flex size-11 items-center justify-center rounded-xl ${q.tone}`}>
+                <Icon size={21} aria-hidden="true" />
+              </span>
+              <p className="font-semibold">{q.label}</p>
+              <p className="text-sm text-muted-foreground">{q.sub}</p>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* ── CÓMO VOY ── */}
+      <div className="grid items-start gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <AttendanceHeatmap history={attendanceHistory} />
+        <div className={attendanceHistory.length === 0 ? "xl:col-span-2" : undefined}>
+          <NextRankCard currentRank={profile.rank} ranks={ranks} />
+        </div>
       </div>
 
-      <TacticalTipCard />
-      <UpcomingEventsCard events={upcomingEvents} />
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <NextRankCard currentRank={profile.rank} ranks={ranks} />
+      {/* ── HISTORIAL ── */}
+      <div className="grid items-start gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Movimientos recientes</CardTitle>
+            <span className="text-sm text-muted-foreground">{transactions.length} registros</span>
+          </CardHeader>
+          <CardContent>
+            {transactions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin movimientos todavía.</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-0">Fecha</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead className="hidden sm:table-cell">Detalle</TableHead>
+                    <TableHead className="pr-0 text-right">Monto</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {transactions.map((t) => (
+                    <TableRow key={t.id}>
+                      <TableCell className="pl-0 text-muted-foreground">{formatDate(t.created_at)}</TableCell>
+                      <TableCell>
+                        <Badge className={TXN_BADGE[t.type] ?? ""} variant="secondary">{t.type}</Badge>
+                      </TableCell>
+                      <TableCell className="hidden max-w-[16rem] truncate text-muted-foreground sm:table-cell">{t.detail ?? "—"}</TableCell>
+                      <TableCell className={`pr-0 text-right font-medium tabular-nums ${t.amount >= 0 ? "text-emerald-400" : "text-destructive"}`}>
+                        {t.amount >= 0 ? "+" : ""}{formatCredits(t.amount)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
         <ActivityFeedCard items={activity} />
       </div>
 
-      <AchievementsCard achievements={achievements} />
-      <AttendanceHeatmap history={attendanceHistory} />
-
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2 card-tactical overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/6">
-            <p className="font-heading text-sm">Movimientos recientes</p>
-            <Badge variant="secondary" className="text-xs">{transactions.length}</Badge>
-          </div>
-          {transactions.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">Sin movimientos todavía.</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead className="hidden sm:table-cell">Detalle</TableHead>
-                  <TableHead className="text-right">Monto</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {transactions.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className="whitespace-nowrap text-muted-foreground text-xs">{formatDate(t.created_at)}</TableCell>
-                    <TableCell>
-                      <Badge className={TXN_BADGE[t.type] ?? ""} variant="secondary">{t.type}</Badge>
-                    </TableCell>
-                    <TableCell className="max-w-[200px] truncate text-muted-foreground hidden sm:table-cell">{t.detail ?? "—"}</TableCell>
-                    <TableCell className={`text-right font-medium tabular-nums text-sm ${t.amount >= 0 ? "text-emerald-400" : "text-destructive"}`}>
-                      {t.amount >= 0 ? "+" : ""}{formatCredits(t.amount)}
-                    </TableCell>
+      <div className="grid items-start gap-x-6 gap-y-7 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        {contracts.length > 0 && (
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Historial de contratos</CardTitle>
+              <span className="text-sm text-muted-foreground">{contracts.length} registros</span>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="pl-0">Fecha</TableHead>
+                    <TableHead>Riesgo</TableHead>
+                    <TableHead className="hidden sm:table-cell">Bonos</TableHead>
+                    <TableHead className="pr-0 text-right">Total</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+                </TableHeader>
+                <TableBody>
+                  {contracts.map((c) => (
+                    <TableRow key={c.id}>
+                      <TableCell className="pl-0 text-muted-foreground">{formatDate(c.contract_date)}</TableCell>
+                      <TableCell>{c.risk_level ? `Niv. ${c.risk_level}` : "—"}</TableCell>
+                      <TableCell className="hidden max-w-[20rem] sm:table-cell">
+                        <div className="flex flex-wrap gap-1">
+                          {Array.isArray(c.bonuses) && c.bonuses.length > 0 ? (
+                            (c.bonuses as string[]).map((b) => <Badge key={b} variant="secondary">{b}</Badge>)
+                          ) : <span className="text-muted-foreground">—</span>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="pr-0 text-right font-medium text-emerald-400 tabular-nums">+{formatCredits(c.total_amount)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        )}
+        <div className={contracts.length === 0 ? "xl:col-span-2" : undefined}>
+          <InventoryCard items={inventory} />
         </div>
-        <NotificationCard notifications={notifications} />
       </div>
 
-      <InventoryCard items={inventory} />
-      <ProfileCard bio={profile.bio} avatarUrl={profile.avatar_url} discordUsername={profile.discord_username} callsign={profile.callsign} profileId={profile.id} />
-
-      {contracts.length > 0 && (
-        <div className="card-tactical overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-white/6">
-            <p className="font-heading text-sm">Historial de contratos</p>
-            <Badge variant="secondary" className="text-xs">{contracts.length}</Badge>
-          </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Riesgo</TableHead>
-                <TableHead className="hidden sm:table-cell">Bonos</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {contracts.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="whitespace-nowrap text-muted-foreground text-xs">{formatDate(c.contract_date)}</TableCell>
-                  <TableCell>{c.risk_level ? `Niv. ${c.risk_level}` : "—"}</TableCell>
-                  <TableCell className="max-w-[220px] hidden sm:table-cell">
-                    <div className="flex flex-wrap gap-1">
-                      {Array.isArray(c.bonuses) && c.bonuses.length > 0 ? (
-                        (c.bonuses as string[]).map((b) => <Badge key={b} variant="secondary">{b}</Badge>)
-                      ) : <span className="text-muted-foreground">—</span>}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right font-medium tabular-nums text-emerald-400">+{formatCredits(c.total_amount)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <div className="grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <AchievementsCard achievements={achievements} />
+        <TacticalTipCard />
+        <ProfileCard bio={profile.bio} avatarUrl={profile.avatar_url} discordUsername={profile.discord_username} callsign={profile.callsign} profileId={profile.id} />
+      </div>
     </div>
   );
 }

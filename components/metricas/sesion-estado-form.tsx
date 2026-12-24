@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 const NEXT_ESTADO: Record<string, { label: string; estado: string }> = {
   programada: { label: "Abrir", estado: "abierta" },
-  abierta: { label: "En revisión", estado: "en_revision" },
+  abierta: { label: "Pasar a revisión", estado: "en_revision" },
   en_revision: { label: "Publicar notas", estado: "publicada" },
 };
 
@@ -37,11 +37,11 @@ export function SessionEstadoForm({
   return (
     <Button
       size="sm"
-      variant={next.estado === "publicada" ? "default" : "ghost"}
+      variant={next.estado === "publicada" ? "default" : "outline"}
       onClick={advance}
       disabled={pending}
     >
-      {pending ? "..." : next.label}
+      {pending ? "Guardando..." : next.label}
     </Button>
   );
 }

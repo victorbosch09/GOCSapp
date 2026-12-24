@@ -69,7 +69,7 @@ export function CatalogTabs({
       const exists = prev.some((c) => c.item.id === item.id);
       if (exists) return prev.filter((c) => c.item.id !== item.id);
       if (prev.length > 0 && prev[0].table !== table) {
-        toast.error("Solo podés comparar ítems de la misma categoría.");
+        toast.error("Solo puedes comparar ítems de la misma categoría.");
         return prev;
       }
       if (prev.length >= 3) {
@@ -118,7 +118,7 @@ export function CatalogTabs({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Input
-          placeholder="Buscar ítem..."
+          placeholder="Buscar ítem"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="h-9 max-w-xs"
@@ -153,7 +153,7 @@ export function CatalogTabs({
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setSubcategoryFilter(null)}
-                    className={`rounded-full px-3 py-1 text-xs border transition-colors ${!subcategoryFilter ? "border-gocs-red bg-gocs-red/15 text-foreground" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
+                    className={`min-h-9 rounded-full px-3.5 py-1 text-sm border transition-colors ${!subcategoryFilter ? "border-foreground bg-foreground text-background" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
                   >
                     Todo
                   </button>
@@ -161,7 +161,7 @@ export function CatalogTabs({
                     <button
                       key={sc}
                       onClick={() => setSubcategoryFilter(sc === subcategoryFilter ? null : sc)}
-                      className={`rounded-full px-3 py-1 text-xs border transition-colors ${subcategoryFilter === sc ? "border-gocs-red bg-gocs-red/15 text-foreground" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
+                      className={`min-h-9 rounded-full px-3.5 py-1 text-sm border transition-colors ${subcategoryFilter === sc ? "border-foreground bg-foreground text-background" : "border-border/60 text-muted-foreground hover:border-foreground/40"}`}
                     >
                       {sc}
                     </button>
@@ -175,7 +175,7 @@ export function CatalogTabs({
               ) : (
                 groupByCategory(visible).map(([category, items]) => (
                   <div key={category}>
-                    <h3 className="font-heading mb-3 text-sm text-muted-foreground">{category}</h3>
+                    <h3 className="font-heading mb-3 text-lg">{category}</h3>
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                       {items.map((item) => (
                         <ItemCard
@@ -200,7 +200,7 @@ export function CatalogTabs({
 
         <TabsContent value="seguros" className="flex flex-col gap-4">
           <p className="text-xs text-muted-foreground">
-            Seguros opcionales — el costo se descuenta de tus créditos personales.
+            Seguros opcionales: el costo se descuenta de tus créditos personales.
           </p>
           {insuranceItems.length === 0 ? (
             <p className="text-sm text-muted-foreground">No hay seguros disponibles.</p>
@@ -225,7 +225,7 @@ export function CatalogTabs({
       </Tabs>
 
       {compareItems.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-border/60 bg-popover px-4 py-2 shadow-lg">
+        <div className="fixed bottom-24 lg:bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-border/60 bg-popover px-4 py-2 shadow-lg">
           <span className="text-sm text-muted-foreground">{compareItems.length} seleccionado{compareItems.length === 1 ? "" : "s"}</span>
           <Button size="sm" disabled={compareItems.length < 2} onClick={() => setCompareOpen(true)}>
             Comparar
@@ -261,7 +261,7 @@ export function CatalogTabs({
                 <TableRow>
                   <TableCell className="text-muted-foreground">Precio</TableCell>
                   {compareItems.map((c) => (
-                    <TableCell key={c.item.id} className="font-medium text-gocs-red">
+                    <TableCell key={c.item.id} className="font-medium">
                       {formatCredits(c.item.price)}
                     </TableCell>
                   ))}
@@ -375,7 +375,7 @@ function ItemCard({
   return (
     <Card className="overflow-hidden">
       {item.image_url ? (
-        <div className="relative aspect-[16/9] w-full bg-muted/30">
+        <div className="relative aspect-[16/9] w-full bg-secondary">
           <Image
             src={item.image_url}
             alt={item.name}
@@ -386,14 +386,14 @@ function ItemCard({
           />
         </div>
       ) : (
-        <div className="flex aspect-[16/9] w-full items-center justify-center bg-muted/20 text-xs text-muted-foreground">
+        <div className="flex aspect-[16/9] w-full items-center justify-center bg-secondary text-sm text-muted-foreground">
           Sin imagen
         </div>
       )}
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <CardTitle className="text-sm font-medium leading-snug">{item.name}</CardTitle>
+            <CardTitle className="text-base! leading-snug! font-semibold! font-sans!">{item.name}</CardTitle>
             {isNew && (
               <Badge className="bg-emerald-500/15 text-emerald-400 shrink-0" variant="secondary">
                 Nuevo
@@ -409,7 +409,7 @@ function ItemCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <p className="font-heading text-lg text-gocs-red">{formatCredits(item.price)}</p>
+        <p className="font-heading text-2xl tabular-nums">{formatCredits(item.price)}</p>
         {capacity && <p className="text-xs text-muted-foreground">{capacity}</p>}
         {(magStd || magSpecial) && (
           <p className="text-xs text-muted-foreground">
@@ -423,13 +423,13 @@ function ItemCard({
           Comparar
         </label>
         {!rankOk && (
-          <p className="text-xs text-destructive">🔒 Requiere un rango más alto para comprar.</p>
+          <p className="text-xs text-destructive">Requiere un rango más alto para comprar.</p>
         )}
         <Button
           size="sm"
           className={
             inStock && affordable && canBuy && rankOk
-              ? "mt-2 bg-emerald-600 text-white hover:bg-emerald-500"
+              ? "mt-2 bg-primary text-white hover:bg-primary/85"
               : "mt-2"
           }
           disabled={disabled}
@@ -498,7 +498,7 @@ function InsuranceCard({
     <Card className="overflow-hidden">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className="text-sm font-medium leading-snug">{item.name}</CardTitle>
+          <CardTitle className="text-base! leading-snug! font-semibold! font-sans!">{item.name}</CardTitle>
           {item.subscribed && (
             <Badge className="bg-emerald-500/15 text-emerald-400 shrink-0" variant="secondary">
               Activo
@@ -507,7 +507,7 @@ function InsuranceCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
-        <p className="font-heading text-lg text-gocs-red">
+        <p className="font-heading text-2xl tabular-nums">
           {item.base_amount > 0 ? formatCredits(item.base_amount) : "Gratis"}
           <span className="ml-1 text-xs font-normal text-muted-foreground">
             /{item.frequency === "weekly" ? "semana" : "mes"}
@@ -523,7 +523,7 @@ function InsuranceCard({
             size="sm"
             disabled={pending || !canBuy || (!affordable && item.base_amount > 0)}
             onClick={handleSubscribe}
-            className={canBuy && (affordable || item.base_amount === 0) ? "mt-2 bg-emerald-600 text-white hover:bg-emerald-500" : "mt-2"}
+            className={canBuy && (affordable || item.base_amount === 0) ? "mt-2 bg-primary text-white hover:bg-primary/85" : "mt-2"}
             title={!affordable && item.base_amount > 0 ? "Saldo insuficiente" : undefined}
           >
             {pending ? "Procesando..." : !affordable && item.base_amount > 0 ? "Saldo insuficiente" : "Suscribirse"}

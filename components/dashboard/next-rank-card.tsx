@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { formatCredits } from "@/lib/format";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import type { Rank } from "@/types/database";
 
 export function NextRankCard({
@@ -15,20 +16,25 @@ export function NextRankCard({
     : sorted[0];
 
   return (
-    <Card>
+    <Card className="sup-hueso">
       <CardHeader>
-        <CardTitle className="font-heading text-base">Próximo rango</CardTitle>
-        {nextRank && <CardDescription>Sueldo semanal: {formatCredits(nextRank.weekly_wage)}</CardDescription>}
+        <CardDescription>Próximo rango</CardDescription>
+        <p className="font-heading text-[3.1rem]! leading-[0.9]!">
+          {nextRank ? nextRank.name : "Rango máximo"}
+        </p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
         {nextRank ? (
           <>
-            <p className="font-heading text-lg">
-              {nextRank.name} ({nextRank.abbreviation})
+            <p>
+              {nextRank.abbreviation}, sueldo semanal de {formatCredits(nextRank.weekly_wage)}
             </p>
             {nextRank.promotion_requirement && (
-              <p className="mt-1 text-sm text-muted-foreground">{nextRank.promotion_requirement}</p>
+              <p className="text-sm text-muted-foreground">{nextRank.promotion_requirement}</p>
             )}
+            <Link href="/perfil#progresion" className="mt-1 inline-flex min-h-10 items-center self-start rounded-[0.625rem] bg-primary px-4 text-sm font-semibold text-white">
+              Ver mi progresión
+            </Link>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">Ya alcanzaste el rango más alto del escalafón.</p>

@@ -27,17 +27,17 @@ export function ActivityFeedCard({ items }: { items: ActivityItem[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">Actividad reciente</CardTitle>
+        <CardTitle>Actividad reciente</CardTitle>
         <CardDescription>Tus últimas acciones en el sistema.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col divide-y divide-border">
         {items.length === 0 ? (
           <p className="text-sm text-muted-foreground">Sin actividad todavía.</p>
         ) : (
           items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 rounded-md border border-border/60 p-2.5 text-sm"
+              className="flex items-center justify-between gap-2 py-2.5 text-sm first:pt-0 last:pb-0"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Badge className={KIND_BADGE[item.kind]} variant="secondary">

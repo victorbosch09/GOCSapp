@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import {
   getAllProfiles,
   getContractBonusTypes,
@@ -21,35 +22,31 @@ export default async function AdminContratosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Pago por contrato</h1>
-        <p className="text-muted-foreground">
-          Marcá los logros del contrato — el nivel de riesgo queda como dato de registro, sin
-          multiplicador automático.
-        </p>
+      <PageHeader area="mando" title="Pago por contrato" description="Marca los logros del contrato: el nivel de riesgo queda como dato de registro, sin multiplicador automático." />
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Nuevo contrato</CardTitle>
+            <CardDescription>Genera un bono por soldado seleccionado.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ContractForm
+              profiles={profiles.filter((p) => p.approved)}
+              bonusTypes={bonusTypes}
+              riskLevels={riskLevels}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Historial de contratos</CardTitle>
+            <CardDescription>Editable/borrable por si hay un error de carga.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ContractList contracts={contracts} />
+          </CardContent>
+        </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Nuevo contrato</CardTitle>
-          <CardDescription>Genera un bono por soldado seleccionado.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ContractForm
-            profiles={profiles.filter((p) => p.approved)}
-            bonusTypes={bonusTypes}
-            riskLevels={riskLevels}
-          />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Historial de contratos</CardTitle>
-          <CardDescription>Editable/borrable por si hay un error de carga.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ContractList contracts={contracts} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

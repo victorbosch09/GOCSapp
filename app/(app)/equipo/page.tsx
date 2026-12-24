@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
+import { StatGrid } from "@/components/portal/stat-grid";
 import {
   getTeamOverview,
   getRoster,
@@ -17,8 +19,8 @@ export const metadata: Metadata = { title: "Equipo — G.O.C.S." };
 
 function Bar({ pct }: { pct: number }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-      <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: "oklch(0.52 0.20 25)" }} />
+    <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: "var(--fosforo)" }} />
     </div>
   );
 }
@@ -44,28 +46,19 @@ export default async function EquipoPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div
-        className="relative overflow-hidden rounded-xl border border-white/8 p-6"
-        style={{ background: "linear-gradient(135deg, oklch(0.16 0.006 240), oklch(0.13 0.004 240) 70%, oklch(0.45 0.18 145 / 12%) 100%)" }}
-      >
-        <div className="pointer-events-none absolute -top-8 -right-8 h-36 w-36 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="relative">
-          <p className="text-[10px] uppercase tracking-widest text-emerald-400 mb-1">G.O.C.S. · Fuerza Activa</p>
-          <h1 className="font-heading text-3xl">Equipo G.O.C.S.</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Escalafón, estadísticas del clan y preparación operativa. Saldos individuales privados.
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-7">
+      <PageHeader
+        title="Equipo"
+        description="Escalafón, estadísticas del clan y preparación operativa. Los saldos individuales son privados."
+      />
 
       {announcements.length > 0 && (
         <div className="flex flex-col gap-2">
           {announcements.map((a) => (
-            <Card key={a.id} className="border-gocs-red/40 bg-primary/5">
-              <CardContent className="flex items-start justify-between gap-3 py-3">
+            <Card key={a.id} className="sup-fosforo">
+              <CardContent className="flex items-start justify-between gap-3 ">
                 <div>
-                  <p className="font-medium">📌 {a.title}</p>
+                  <p className="font-semibold">{a.title}</p>
                   {a.body && <p className="text-sm text-muted-foreground">{a.body}</p>}
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground">
@@ -77,89 +70,101 @@ export default async function EquipoPage() {
         </div>
       )}
 
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        {[
+      <StatGrid
+        stats={[
           { label: "Soldados activos", value: overview?.total_soldados_activos ?? 0 },
           { label: "Nómina semanal", value: formatCredits(overview?.nomina_semanal_total ?? 0) },
-          { label: "Gasto armamento", value: formatCredits(overview?.gasto_total_armamento ?? 0) },
+          { label: "Gasto en armamento", value: formatCredits(overview?.gasto_total_armamento ?? 0) },
           { label: "Próximos eventos", value: overview?.proximos_eventos_count ?? 0 },
-        ].map((s) => (
-          <div key={s.label} className="stat-tile">
-            <p className="stat-tile-label">{s.label}</p>
-            <p className="stat-tile-value">{s.value}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <Card>
+        <CardHeader>
+          <CardTitle>Roster general</CardTitle>
+          <CardDescription>{roster.length} operadores aprobados.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RosterSearch roster={roster} />
+        </CardContent>
+      </Card>
+        <div className="flex flex-col gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Escalafón</CardTitle>
+            <CardTitle>Escalafón</CardTitle>
             <CardDescription>Distribución de rangos en el clan.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {Array.from(rankBreakdown.entries()).map(([rank, count]) => (
               <div key={rank} className="flex items-center gap-3 text-sm">
-                <span className="w-40 shrink-0 truncate">{rank}</span>
+                <span className="w-32 shrink-0 truncate sm:w-40">{rank}</span>
                 <Bar pct={(count / Math.max(1, roster.length)) * 100} />
                 <span className="w-6 shrink-0 text-right text-muted-foreground">{count}</span>
               </div>
             ))}
           </CardContent>
         </Card>
-
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Escuadras</CardTitle>
+            <CardTitle>Escuadras</CardTitle>
             <CardDescription>Distribución por escuadra.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {Array.from(squadBreakdown.entries()).map(([squad, count]) => (
               <div key={squad} className="flex items-center gap-3 text-sm">
-                <span className="w-40 shrink-0 truncate">{squad}</span>
+                <span className="w-32 shrink-0 truncate sm:w-40">{squad}</span>
                 <Bar pct={(count / Math.max(1, roster.length)) * 100} />
                 <span className="w-6 shrink-0 text-right text-muted-foreground">{count}</span>
               </div>
             ))}
           </CardContent>
         </Card>
+        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Preparación — módulos y habilidades</CardTitle>
-          <CardDescription>% del clan aprobado por módulo/certificación evaluada.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2">
-          {skillStats.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Sin habilidades cargadas todavía.</p>
-          ) : (
-            skillStats.map((s) => (
-              <div key={s.skill_id} className="flex items-center gap-3 text-sm">
-                <span className="w-40 shrink-0 truncate" title={s.skill_name}>
-                  {s.skill_name}
-                </span>
-                <Bar pct={s.porcentaje_aprobado} />
-                <span className="w-28 shrink-0 text-right text-muted-foreground">
-                  {s.total_aprobados}/{roster.length} ({s.porcentaje_aprobado}%)
-                </span>
-              </div>
-            ))
-          )}
-        </CardContent>
-      </Card>
-
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Operadores destacados (30 días)</CardTitle>
+            <CardDescription>Por contratos completados y asistencias.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {rankings.length === 0 || rankings.every((r) => r.contratos_30d === 0 && r.asistencias_30d === 0) ? (
+              <p className="text-sm text-muted-foreground">
+                Sin actividad suficiente en los últimos 30 días.
+              </p>
+            ) : (
+              rankings.map((r, i) => (
+                <div
+                  key={r.profile_id}
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border py-3 text-sm first:border-0 first:pt-0 last:pb-0"
+                >
+                  <div className="flex items-center gap-2">
+                    <Badge variant={i === 0 ? "secondary" : "outline"} className={i === 0 ? "text-gocs-red" : ""}>
+                      #{i + 1}
+                    </Badge>
+                    <span className="font-medium">{r.callsign}</span>
+                  </div>
+                  <span className="text-muted-foreground">
+                    {r.contratos_30d} contratos · {r.asistencias_30d}/{r.eventos_oficiales_30d} asistencias
+                  </span>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
       {squadRankings.length > 1 && (
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Ranking de escuadras (30 días)</CardTitle>
+            <CardTitle>Ranking de escuadras (30 días)</CardTitle>
             <CardDescription>Contratos + asistencias sumados por escuadra.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {squadRankings.map((s, i) => (
               <div
                 key={s.squad}
-                className="flex items-center justify-between gap-2 rounded-md border border-border/60 p-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border py-3 text-sm first:border-0 first:pt-0 last:pb-0"
               >
                 <div className="flex items-center gap-2">
                   <Badge variant={i === 0 ? "secondary" : "outline"} className={i === 0 ? "text-gocs-red" : ""}>
@@ -178,76 +183,53 @@ export default async function EquipoPage() {
           </CardContent>
         </Card>
       )}
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <Card>
+        <CardHeader>
+          <CardTitle>Preparación: módulos y habilidades</CardTitle>
+          <CardDescription>% del clan aprobado por módulo/certificación evaluada.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2">
+          {skillStats.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Sin habilidades cargadas todavía.</p>
+          ) : (
+            skillStats.map((s) => (
+              <div key={s.skill_id} className="flex items-center gap-3 text-sm">
+                <span className="w-32 shrink-0 truncate sm:w-40" title={s.skill_name}>
+                  {s.skill_name}
+                </span>
+                <Bar pct={s.porcentaje_aprobado} />
+                <span className="w-28 shrink-0 text-right text-muted-foreground">
+                  {s.total_aprobados}/{roster.length} ({s.porcentaje_aprobado}%)
+                </span>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading text-base">Operadores destacados (30 días)</CardTitle>
-            <CardDescription>Por contratos completados y asistencias.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {rankings.length === 0 || rankings.every((r) => r.contratos_30d === 0 && r.asistencias_30d === 0) ? (
-              <p className="text-sm text-muted-foreground">
-                Sin actividad suficiente en los últimos 30 días.
-              </p>
-            ) : (
-              rankings.map((r, i) => (
-                <div
-                  key={r.profile_id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border/60 p-2.5 text-sm"
-                >
-                  <div className="flex items-center gap-2">
-                    <Badge variant={i === 0 ? "secondary" : "outline"} className={i === 0 ? "text-gocs-red" : ""}>
-                      #{i + 1}
-                    </Badge>
-                    <span className="font-medium">{r.callsign}</span>
-                  </div>
-                  <span className="text-muted-foreground">
-                    {r.contratos_30d} contratos · {r.asistencias_30d}/{r.eventos_oficiales_30d} asistencias
-                  </span>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-heading text-base">Disciplina general</CardTitle>
+            <CardTitle>Disciplina general</CardTitle>
             <CardDescription>Totales del clan (sin exponer quién).</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-3 text-center">
-            <div>
-              <p className="font-heading text-2xl text-destructive">
-                {discipline?.total_sanciones ?? 0}
-              </p>
-              <p className="text-xs text-muted-foreground">Sanciones aplicadas</p>
-            </div>
-            <div>
-              <p className="font-heading text-2xl text-emerald-400">
-                {discipline?.total_recompensas ?? 0}
-              </p>
-              <p className="text-xs text-muted-foreground">Recompensas entregadas</p>
-            </div>
-            <div>
-              <p className="font-heading text-2xl">
-                {formatCredits(discipline?.creditos_en_recompensas ?? 0)}
-              </p>
-              <p className="text-xs text-muted-foreground">En créditos otorgados</p>
-            </div>
+          <CardContent className="flex flex-col divide-y divide-border">
+            <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                <span>Sanciones aplicadas</span>
+                <span className="font-heading text-2xl text-destructive">{discipline?.total_sanciones ?? 0}</span>
+              </div>
+            <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                <span>Recompensas entregadas</span>
+                <span className="font-heading text-2xl text-emerald-400">{discipline?.total_recompensas ?? 0}</span>
+              </div>
+            <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                <span>En créditos otorgados</span>
+                <span className="font-heading text-2xl">{formatCredits(discipline?.creditos_en_recompensas ?? 0)}</span>
+              </div>
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Roster general</CardTitle>
-          <CardDescription>{roster.length} operadores aprobados.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RosterSearch roster={roster} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

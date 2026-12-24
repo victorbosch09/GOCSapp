@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
+/** Evento para abrir el buscador desde un botón (además de Ctrl/Cmd+K). */
+export const OPEN_PALETTE_EVENT = "gocs:buscar";
+
 type NavCommand = { label: string; href: string; keywords?: string };
 type RosterHit = { id: string; callsign: string; rank_abbreviation: string | null };
 
@@ -63,8 +66,16 @@ export function CommandPalette({ isCommandStaff = false }: { isCommandStaff?: bo
         });
       }
     }
+    function onOpenRequest() {
+      setOpen(true);
+      loadRoster();
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpenRequest);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpenRequest);
+    };
   }, [loadRoster]);
 
   function onOpenChange(next: boolean) {
@@ -109,14 +120,14 @@ export function CommandPalette({ isCommandStaff = false }: { isCommandStaff?: bo
               key={c.href}
               type="button"
               onClick={() => go(c.href)}
-              className="flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+              className="flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left text-sm hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white focus-visible:outline-none"
             >
               {c.label}
             </button>
           ))}
           {matchedRoster.length > 0 && (
             <>
-              <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+              <p className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground">
                 Operadores
               </p>
               {matchedRoster.map((r) => (
@@ -124,7 +135,7 @@ export function CommandPalette({ isCommandStaff = false }: { isCommandStaff?: bo
                   key={r.id}
                   type="button"
                   onClick={() => go(isCommandStaff ? `/admin/soldados/${r.id}` : "/equipo")}
-                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-primary hover:text-white focus-visible:bg-primary focus-visible:text-white focus-visible:outline-none"
                 >
                   {r.rank_abbreviation && (
                     <span className="text-xs text-muted-foreground">{r.rank_abbreviation}</span>

@@ -44,8 +44,8 @@ export function AttendanceWebhookPanel({
       <p className="text-sm text-muted-foreground">
         GOCS no tiene forma verificada de conectarse directamente a Apollo (el bot de RSVP es
         externo, no lo controlamos). Este endpoint recibe una actualización de asistencia si algo
-        se la manda — revisá si Apollo tiene alguna opción de integración/webhook en su
-        configuración y apuntala acá, o usalo desde un script propio.
+        se la manda — revisa si Apollo tiene alguna opción de integración/webhook en su
+        configuración y apúntala aquí, o úsalo desde un script propio.
       </p>
 
       <div className="flex flex-col gap-1.5">

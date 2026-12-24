@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getAttendanceBoard } from "@/lib/data/attendance";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AttendanceMarker } from "@/components/admin/attendance-marker";
@@ -10,15 +11,10 @@ export default async function AdminAsistenciaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Asistencia</h1>
-        <p className="text-muted-foreground">
-          Marcá quién estuvo realmente presente en cada entrenamiento u operación.
-        </p>
-      </div>
+      <PageHeader area="mando" title="Asistencia" description="Marca quién estuvo realmente presente en cada entrenamiento u operación." />
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading text-base">Cargar asistencia real</CardTitle>
+          <CardTitle>Cargar asistencia real</CardTitle>
           <CardDescription>
             Se usa para condicionar el sueldo semanal (menos del 50% = sin sueldo esa semana).
           </CardDescription>

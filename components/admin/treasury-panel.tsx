@@ -49,21 +49,13 @@ export function TreasuryPanel({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <Card className="overflow-hidden border-gocs-red/30">
-        <div className="border-b border-gocs-red/30 bg-gradient-to-r from-primary/10 via-transparent to-transparent px-6 py-5">
-          <p className="text-sm text-muted-foreground uppercase tracking-wide">
-            Presupuesto general del GOCS
-          </p>
-          <p
-            className={`font-heading text-4xl ${treasury.balance >= 0 ? "text-emerald-400" : "text-destructive"}`}
-          >
-            {formatCredits(treasury.balance)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Actualizado {formatDateTime(treasury.updated_at)}
-          </p>
-        </div>
-      </Card>
+      <section className="sup-fosforo rounded-2xl p-5 lg:px-6">
+        <p>Presupuesto general del GOCS</p>
+        <p className={`font-heading text-[4rem]! leading-none! font-black! tabular-nums ${treasury.balance >= 0 ? "" : "text-destructive"}`}>
+          {formatCredits(treasury.balance)}
+        </p>
+        <p className="mt-1.5 text-sm text-muted-foreground">Actualizado {formatDateTime(treasury.updated_at)}</p>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <IncomeSettingsCard weeklyIncome={treasury.weekly_income} />
@@ -75,7 +67,7 @@ export function TreasuryPanel({
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-2">
           <div>
-            <CardTitle className="font-heading text-base">Movimientos de tesorería</CardTitle>
+            <CardTitle>Movimientos de tesorería</CardTitle>
             <CardDescription>Últimos {transactions.length} registros.</CardDescription>
           </div>
           <Button
@@ -105,7 +97,7 @@ export function TreasuryPanel({
               {transactions.map((t) => (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-3 text-sm"
+                  className="flex items-center justify-between gap-3 border-t border-border py-3 text-sm first:border-0 first:pt-0"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -155,13 +147,13 @@ function SummaryCard({ transactions }: { transactions: TxnRow[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">Últimos 30 días</CardTitle>
+        <CardTitle>Últimos 30 días</CardTitle>
         <CardDescription>
           Basado en los {transactions.length} movimientos cargados arriba (puede no cubrir 30 días
           completos si hubo más actividad de la que se muestra).
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-3 gap-3">
+      <CardContent className="grid gap-3 sm:grid-cols-3">
         <div>
           <p className="text-xs text-muted-foreground">Ingresos</p>
           <p className="font-heading text-lg text-emerald-400">+{formatCredits(income)}</p>
@@ -189,7 +181,7 @@ function IncomeSettingsCard({ weeklyIncome }: { weeklyIncome: number }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">Ingreso semanal por contratistas</CardTitle>
+        <CardTitle>Ingreso semanal por contratistas</CardTitle>
         <CardDescription>
           Se acredita a la tesorería automáticamente en cada corrida de nómina (OLAD paga al GOCS).
         </CardDescription>
@@ -230,7 +222,7 @@ function ExpenseForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">Registrar gasto</CardTitle>
+        <CardTitle>Registrar gasto</CardTitle>
         <CardDescription>Ej: reabastecer stock de armamento, gastos generales del clan.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -261,7 +253,7 @@ function ExpenseForm() {
             startTransition(async () => {
               const n = Number(amount);
               if (!n) {
-                toast.error("Ingresá un monto.");
+                toast.error("Ingresa un monto.");
                 return;
               }
               const result =

@@ -61,24 +61,24 @@ export function RosterSearch({ roster }: { roster: RosterEntry[] }) {
   return (
     <div className="flex flex-col gap-3">
       <Input
-        placeholder="Buscar por callsign, rango o escuadra..."
+        placeholder="Buscar por callsign, rango o escuadra"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="max-w-xs"
+        className="max-w-sm"
       />
       <Tabs defaultValue="lista">
         <TabsList>
           <TabsTrigger value="lista">Lista</TabsTrigger>
           <TabsTrigger value="escuadras">Por escuadra</TabsTrigger>
         </TabsList>
-        <TabsContent value="lista">
+        <TabsContent value="lista" className="rounded-2xl bg-card px-4 py-3">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Operador</TableHead>
                 <TableHead>Rango</TableHead>
-                <TableHead>Escuadra</TableHead>
-                <TableHead className="text-right">Ingreso</TableHead>
+                <TableHead className="max-sm:hidden">Escuadra</TableHead>
+                <TableHead className="text-right max-md:hidden">Ingreso</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -100,8 +100,8 @@ export function RosterSearch({ roster }: { roster: RosterEntry[] }) {
                     {r.rank_name ?? "—"}
                     {r.rank_abbreviation ? ` (${r.rank_abbreviation})` : ""}
                   </TableCell>
-                  <TableCell>{r.squad ?? "—"}</TableCell>
-                  <TableCell className="text-right text-muted-foreground">
+                  <TableCell className="max-sm:hidden">{r.squad ?? "—"}</TableCell>
+                  <TableCell className="text-right text-muted-foreground max-md:hidden">
                     {formatDate(r.join_date)}
                   </TableCell>
                 </TableRow>
@@ -124,7 +124,7 @@ export function RosterSearch({ roster }: { roster: RosterEntry[] }) {
               {bySquad.map(([squad, members]) => (
                 <Card key={squad}>
                   <CardHeader className="pb-2">
-                    <CardTitle className="font-heading text-base">{squad}</CardTitle>
+                    <CardTitle>{squad}</CardTitle>
                     <CardDescription>
                       {members.length} operador{members.length === 1 ? "" : "es"}
                     </CardDescription>

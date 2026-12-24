@@ -16,13 +16,13 @@ const CATEGORY_LABEL: Record<string, string> = {
 };
 
 function StatusDot({ result }: { result: "aprobado" | "no_aprobado" | "en_progreso" | null }) {
-  if (!result) return <span className="h-2.5 w-2.5 rounded-full border-2 border-border bg-muted" />;
+  if (!result) return <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-border bg-muted" />;
   const styles = {
     aprobado: "bg-emerald-500",
     no_aprobado: "bg-destructive",
     en_progreso: "bg-amber-500",
   };
-  return <span className={cn("h-2.5 w-2.5 rounded-full", styles[result])} />;
+  return <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", styles[result])} />;
 }
 
 export function CareerGrid({ allSkills, evaluations }: Props) {
@@ -57,14 +57,14 @@ export function CareerGrid({ allSkills, evaluations }: Props) {
         return (
           <div key={cat}>
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-heading text-sm text-muted-foreground">
+              <h3 className="font-heading text-base">
                 {CATEGORY_LABEL[cat] ?? cat}
               </h3>
               <span className="text-xs text-muted-foreground">
                 {approved}/{skills.length}
               </span>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
               {skills.map((skill) => {
                 const ev = evalMap.get(skill.id);
                 const result = ev?.result ?? null;
@@ -72,14 +72,14 @@ export function CareerGrid({ allSkills, evaluations }: Props) {
                   <div
                     key={skill.id}
                     className={cn(
-                      "flex items-start gap-2.5 rounded-lg border p-2.5",
+                      "flex items-start gap-3 rounded-2xl border p-4",
                       result === "aprobado"
-                        ? "border-emerald-500/30 bg-emerald-500/5"
+                        ? "border-transparent bg-card"
                         : result === "en_progreso"
-                        ? "border-amber-500/30 bg-amber-500/5"
+                        ? "border-amber-500/50 bg-card"
                         : result === "no_aprobado"
-                        ? "border-destructive/30 bg-destructive/5"
-                        : "border-border/40 bg-muted/10"
+                        ? "border-destructive/50 bg-card"
+                        : "border-border"
                     )}
                   >
                     <StatusDot result={result} />
@@ -90,8 +90,14 @@ export function CareerGrid({ allSkills, evaluations }: Props) {
                           {skill.description}
                         </p>
                       )}
+                      {ev && result === "en_progreso" && (
+                        <p className="mt-1 text-sm font-medium text-amber-400">En progreso</p>
+                      )}
+                      {ev && result === "no_aprobado" && (
+                        <p className="mt-1 text-sm font-medium text-destructive">No aprobado</p>
+                      )}
                       {ev && result === "aprobado" && (
-                        <p className="mt-1 text-[10px] text-emerald-400 font-medium">✓ Aprobado</p>
+                        <p className="mt-1 text-sm font-medium text-emerald-400">Aprobado</p>
                       )}
                     </div>
                   </div>

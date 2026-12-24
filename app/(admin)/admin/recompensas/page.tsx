@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/portal/page-header";
 import { getAllProfiles, getRecentRewards } from "@/lib/data/admin";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { RewardForm } from "@/components/admin/reward-form";
@@ -11,27 +12,26 @@ export default async function AdminRecompensasPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl">Recompensas</h1>
-        <p className="text-muted-foreground">Reconocimientos manuales, con o sin créditos.</p>
+      <PageHeader area="mando" title="Recompensas" description="Reconocimientos manuales, con o sin créditos." />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Nueva recompensa</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <RewardForm profiles={profiles.filter((p) => p.approved)} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Últimas entregadas</CardTitle>
+            <CardDescription>{rewards.length} registros recientes.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RewardList rewards={rewards} />
+          </CardContent>
+        </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Nueva recompensa</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RewardForm profiles={profiles.filter((p) => p.approved)} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-base">Últimas entregadas</CardTitle>
-          <CardDescription>{rewards.length} registros recientes.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RewardList rewards={rewards} />
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -17,12 +17,12 @@ export function NotificationCard({ notifications }: { notifications: Notificatio
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="font-heading text-base">Notificaciones</CardTitle>
+        <CardTitle>Notificaciones</CardTitle>
         {unreadIds.length > 0 && (
           <Button
             size="sm"
-            variant="ghost"
-            className="h-7 px-2 text-xs"
+            variant="link"
+            className="px-0"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
@@ -35,7 +35,7 @@ export function NotificationCard({ notifications }: { notifications: Notificatio
           </Button>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-col divide-y divide-border">
         {notifications.length === 0 ? (
           <p className="text-sm text-muted-foreground">Sin notificaciones.</p>
         ) : (
@@ -51,20 +51,18 @@ function NotificationRow({ notification }: { notification: NotificationWithRead 
 
   return (
     <div
-      className={`rounded-md border p-3 ${
-        notification.read ? "border-border/60" : "border-primary/50 bg-primary/5"
-      }`}
+      className="py-3 first:pt-0 last:pb-0"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          {!notification.read && <span className="mt-1 size-2 shrink-0 rounded-full bg-gocs-red" />}
-          <p className="text-sm font-medium">{notification.title}</p>
+          {!notification.read && <span className="size-2.5 shrink-0 rounded-full bg-destructive" role="img" aria-label="Sin leer" />}
+          <p className={notification.read ? "" : "font-semibold"}>{notification.title}</p>
         </div>
         {!notification.read && (
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 shrink-0 px-2 text-xs"
+            className="shrink-0"
             disabled={pending}
             onClick={() =>
               startTransition(async () => {

@@ -20,7 +20,7 @@ export function TrendChart({
   mode = "bar",
   height = 160,
   unit,
-  color = "var(--color-gocs-red, #dc2626)",
+  color = "var(--fosforo, oklch(0.849 0.05 199))",
 }: {
   data: Point[];
   mode?: "bar" | "line";

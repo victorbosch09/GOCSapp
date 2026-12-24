@@ -32,7 +32,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
@@ -43,6 +42,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConfirm } from "@/components/ui/confirm-provider";
@@ -242,7 +242,7 @@ export function SoldadosTable({
       </div>
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
+          <TableHeader className="max-lg:hidden">
             <TableRow>
               <SortHeader label="Operador" sortKey="callsign" currentKey={sortKey} currentDir={sortDir} onSort={onSort} />
               <SortHeader label="Rango" sortKey="rango" currentKey={sortKey} currentDir={sortDir} onSort={onSort} />
@@ -271,7 +271,7 @@ export function SoldadosTable({
               </TableRow>
             ) : (
               paged.map((p) => (
-                <SoldadoRow key={p.id} profile={p} ranks={ranks} currentProfileId={currentProfileId} />
+                <SoldadoRow key={p.id} profile={p} currentProfileId={currentProfileId} />
               ))
             )}
           </TableBody>
@@ -289,6 +289,81 @@ export function SoldadosTable({
 
 function SoldadoRow({
   profile,
+  currentProfileId,
+}: {
+  profile: ProfileRow;
+  currentProfileId: string;
+}) {
+  const [pending, startTransition] = useTransition();
+
+  const href = `/admin/soldados/${profile.id}`;
+  const lastSeen = (profile as unknown as { last_seen_at: string | null }).last_seen_at;
+
+  return (
+    <TableRow className="max-lg:relative max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-3 max-lg:gap-y-1 max-lg:py-3 max-lg:pr-11">
+      <TableCell className="font-medium max-lg:w-[calc(100%-7rem)] max-lg:p-0!">
+        <Link href={href} className="flex min-h-10 items-center gap-3 hover:underline">
+          <Avatar>
+            {profile.avatar_url && <AvatarImage src={profile.avatar_url} alt="" />}
+            <AvatarFallback>{profile.callsign.slice(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          {profile.callsign}
+        </Link>
+      </TableCell>
+      <TableCell className="max-lg:order-1 max-lg:p-0! max-lg:text-muted-foreground">{profile.rank?.name ?? "Sin rango"}</TableCell>
+      <TableCell className="max-lg:order-1 max-lg:p-0! max-lg:text-muted-foreground">{profile.squad || "Sin escuadra"}</TableCell>
+      <TableCell className="text-right font-medium tabular-nums max-lg:w-24 max-lg:p-0!">{formatCredits(profile.cached_balance)}</TableCell>
+      <TableCell className="max-lg:order-1 max-lg:p-0!">
+        {profile.approved ? (
+          <Badge className="bg-emerald-500/15 text-emerald-400" variant="secondary">Aprobado</Badge>
+        ) : (
+          <Badge className="bg-amber-500/15 text-amber-400" variant="secondary">Pendiente</Badge>
+        )}
+      </TableCell>
+      <TableCell className="text-muted-foreground max-lg:hidden">{lastSeen ? formatDate(lastSeen) : "—"}</TableCell>
+      <TableCell className="max-lg:hidden">
+        <Switch
+          aria-label={`Mando: ${profile.callsign}`}
+          checked={profile.is_command_staff}
+          disabled={pending || profile.id === currentProfileId}
+          onCheckedChange={(checked) =>
+            startTransition(async () => {
+              const result = await setCommandStaff(profile.id, checked);
+              if (result?.error) toast.error(result.error);
+              else toast.success(checked ? "Mando otorgado." : "Mando revocado.");
+            })
+          }
+        />
+      </TableCell>
+      <TableCell className="max-lg:hidden">
+        <Switch
+          aria-label={`Instructor: ${profile.callsign}`}
+          checked={profile.is_instructor}
+          disabled={pending}
+          onCheckedChange={(checked) =>
+            startTransition(async () => {
+              const result = await setInstructor(profile.id, checked);
+              if (result?.error) toast.error(result.error);
+              else toast.success(checked ? "Instructor otorgado." : "Instructor revocado.");
+            })
+          }
+        />
+      </TableCell>
+      <TableCell className="text-right max-lg:absolute max-lg:top-3 max-lg:right-0 max-lg:p-0!">
+        <ActionsMenu
+          profile={profile}
+          pending={pending}
+          startTransition={startTransition}
+          currentProfileId={currentProfileId}
+        />
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** Ficha del soldado: todo lo que antes se editaba dentro de la fila de la tabla. */
+export function SoldadoControls({
+  profile,
   ranks,
   currentProfileId,
 }: {
@@ -301,9 +376,22 @@ function SoldadoRow({
   const [callsign, setCallsign] = useState(profile.callsign);
 
   return (
-    <TableRow>
-      <TableCell className="font-medium">
+    <section className="rounded-2xl bg-card p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-[1.65rem] leading-none">Datos, rango y permisos</h2>
+        <ActionsMenu
+          profile={profile}
+          pending={pending}
+          startTransition={startTransition}
+          currentProfileId={currentProfileId}
+          labeled
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ficha-callsign">Callsign</Label>
         <Input
+          id="ficha-callsign"
           value={callsign}
           onChange={(e) => setCallsign(e.target.value)}
           onBlur={() => {
@@ -322,10 +410,10 @@ function SoldadoRow({
               setCallsign(profile.callsign);
             }
           }}
-          className="h-8 w-36"
         />
-      </TableCell>
-      <TableCell>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label>Rango</Label>
         <Select
           defaultValue={profile.rank_id ?? undefined}
           onValueChange={(rankId) =>
@@ -335,7 +423,7 @@ function SoldadoRow({
             })
           }
         >
-          <SelectTrigger size="sm" className="w-[170px]">
+          <SelectTrigger className="w-full">
             <SelectValue placeholder="Sin rango" />
           </SelectTrigger>
           <SelectContent>
@@ -346,9 +434,11 @@ function SoldadoRow({
             ))}
           </SelectContent>
         </Select>
-      </TableCell>
-      <TableCell>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="ficha-escuadra">Escuadra</Label>
         <Input
+          id="ficha-escuadra"
           value={squad}
           onChange={(e) => setSquad(e.target.value)}
           onBlur={() => {
@@ -360,26 +450,12 @@ function SoldadoRow({
             }
           }}
           placeholder="Escuadra"
-          className="h-8 w-28"
         />
-      </TableCell>
-      <TableCell className="text-right font-medium tabular-nums">
-        {formatCredits(profile.cached_balance)}
-      </TableCell>
-      <TableCell>
-        {profile.approved ? (
-          <Badge variant="secondary">Aprobado</Badge>
-        ) : (
-          <Badge variant="outline">Pendiente</Badge>
-        )}
-      </TableCell>
-      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-        {(profile as unknown as { last_seen_at: string | null }).last_seen_at
-          ? formatDate((profile as unknown as { last_seen_at: string }).last_seen_at)
-          : "—"}
-      </TableCell>
-      <TableCell>
+        </div>
+        <div className="flex items-end gap-6 pb-2">
+          <span className="flex items-center gap-2.5 text-sm">
         <Switch
+          aria-label={`Mando: ${profile.callsign}`}
           checked={profile.is_command_staff}
           disabled={pending || profile.id === currentProfileId}
           onCheckedChange={(checked) =>
@@ -390,9 +466,11 @@ function SoldadoRow({
             })
           }
         />
-      </TableCell>
-      <TableCell>
+            Mando
+          </span>
+          <span className="flex items-center gap-2.5 text-sm">
         <Switch
+          aria-label={`Instructor: ${profile.callsign}`}
           checked={profile.is_instructor}
           disabled={pending}
           onCheckedChange={(checked) =>
@@ -403,16 +481,12 @@ function SoldadoRow({
             })
           }
         />
-      </TableCell>
-      <TableCell className="text-right">
-        <ActionsMenu
-          profile={profile}
-          pending={pending}
-          startTransition={startTransition}
-          currentProfileId={currentProfileId}
-        />
-      </TableCell>
-    </TableRow>
+            Instructor
+          </span>
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">El callsign y la escuadra se guardan al salir del campo.</p>
+    </section>
   );
 }
 
@@ -421,11 +495,14 @@ function ActionsMenu({
   pending,
   startTransition,
   currentProfileId,
+  labeled = false,
 }: {
   profile: ProfileRow;
   pending: boolean;
   startTransition: TransitionStartFunction;
   currentProfileId: string;
+  /** En la ficha el botón lleva texto; en la tabla, solo los tres puntos. */
+  labeled?: boolean;
 }) {
   const [adjOpen, setAdjOpen] = useState(false);
   const [ledgerOpen, setLedgerOpen] = useState(false);
@@ -436,13 +513,17 @@ function ActionsMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
-            <MoreHorizontal size={16} />
-          </Button>
+          {labeled ? (
+            <Button variant="outline">Acciones</Button>
+          ) : (
+            <Button size="icon-sm" variant="ghost" aria-label={`Acciones de ${profile.callsign}`}>
+              <MoreHorizontal size={16} />
+            </Button>
+          )}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem asChild>
-            <Link href={`/admin/soldados/${profile.id}`}>Ver portal</Link>
+            <Link href={`/admin/soldados/${profile.id}`}>Ver ficha</Link>
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
@@ -542,18 +623,13 @@ function DeleteAccountDialog({
         if (!v) setConfirmText("");
       }}
     >
-      <DialogTrigger asChild>
-        <Button size="sm" variant="destructive" disabled={pending}>
-          Borrar cuenta
-        </Button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Borrar cuenta — {callsign}</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
           Esto elimina el perfil, saldo, historial y acceso de <strong>{callsign}</strong>. No se puede
-          deshacer. Escribí el callsign exacto para confirmar.
+          deshacer. Escribe el callsign exacto para confirmar.
         </p>
         <Input
           value={confirmText}
@@ -602,7 +678,7 @@ function AdjustmentDialog({
   function submit() {
     const parsed = Number(amount);
     if (!parsed) {
-      toast.error("Ingresá un monto distinto de cero.");
+      toast.error("Ingresa un monto distinto de cero.");
       return;
     }
     startTransition(async () => {

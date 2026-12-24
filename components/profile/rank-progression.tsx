@@ -16,14 +16,14 @@ type Props = {
 function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = Math.min(100, Math.round((value / max) * 100));
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex justify-between text-xs text-muted-foreground">
+    <div className="flex flex-col gap-1.5">
+      <div className={cn("flex justify-between gap-3 text-sm", pct >= 100 && "text-emerald-400")}>
         <span>{label}</span>
-        <span>{value}/{max}</span>
+        <span className="shrink-0 font-semibold tabular-nums">{value} de {max}</span>
       </div>
-      <div className="h-1.5 w-full rounded-full bg-muted">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-border">
         <div
-          className={cn("h-1.5 rounded-full transition-all", pct >= 100 ? "bg-emerald-500" : "bg-primary")}
+          className={cn("h-2 rounded-full transition-all", pct >= 100 ? "bg-emerald-500" : "bg-primary")}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -48,95 +48,15 @@ export function RankProgression({
   const reqs: RankRequirements | null = nextRank?.requirements_json ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Rank ladder */}
-      <div className="flex flex-col gap-0">
-        {allRanks.map((rank, idx) => {
-          const isCurrent = rank.id === currentRankId;
-          const isPast = currentIdx >= 0 && idx < currentIdx;
-          const isFuture = currentIdx >= 0 && idx > currentIdx;
-
-          return (
-            <div key={rank.id} className="flex gap-3">
-              {/* Timeline line */}
-              <div className="flex flex-col items-center">
-                <div
-                  className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-all",
-                    isCurrent
-                      ? "border-primary bg-primary text-primary-foreground scale-110"
-                      : isPast
-                      ? "border-emerald-500 bg-emerald-500/20 text-emerald-400"
-                      : "border-border bg-muted/30 text-muted-foreground"
-                  )}
-                >
-                  {isPast ? "✓" : rank.sort_order}
-                </div>
-                {idx < allRanks.length - 1 && (
-                  <div
-                    className={cn(
-                      "w-0.5 flex-1 min-h-[24px]",
-                      isPast || isCurrent ? "bg-primary/40" : "bg-border/40"
-                    )}
-                  />
-                )}
-              </div>
-
-              {/* Rank info */}
-              <div
-                className={cn(
-                  "mb-1 flex-1 rounded-lg border p-3 transition-all",
-                  isCurrent
-                    ? "border-primary/60 bg-primary/5"
-                    : isPast
-                    ? "border-emerald-500/20 bg-emerald-500/5"
-                    : "border-border/40 bg-muted/10 opacity-60"
-                )}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "font-heading text-xs font-bold px-1.5 py-0.5 rounded",
-                        isCurrent
-                          ? "bg-primary/20 text-primary"
-                          : isPast
-                          ? "bg-emerald-500/20 text-emerald-400"
-                          : "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      [{rank.abbreviation}]
-                    </span>
-                    <span className={cn("font-medium text-sm", isFuture && "text-muted-foreground")}>
-                      {rank.name}
-                    </span>
-                    {isCurrent && (
-                      <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary uppercase tracking-wide">
-                        Tu rango
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                    ${rank.weekly_wage.toLocaleString()}/sem
-                  </span>
-                </div>
-                {isCurrent && rank.promotion_requirement && (
-                  <p className="mt-1.5 text-xs text-muted-foreground">
-                    Requisito siguiente: {rank.promotion_requirement}
-                  </p>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]">
       {/* Next rank progress bars */}
       {nextRank && reqs && (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
-          <p className="font-heading text-sm font-semibold">
-            Progreso hacia [{nextRank.abbreviation}] {nextRank.name}
-          </p>
+        <div className="sup-hueso flex flex-col gap-4 rounded-2xl p-5">
+          <div>
+            <p className="text-sm text-muted-foreground">Siguiente rango</p>
+            <p className="font-heading mt-1 text-[3.1rem]! leading-[0.9]!">{nextRank.name}</p>
+            <p className="mt-1.5 text-muted-foreground">{nextRank.weekly_wage.toLocaleString()} cr por semana</p>
+          </div>
 
           {reqs.attendance_days && (
             <ProgressBar
@@ -171,7 +91,7 @@ export function RankProgression({
           )}
 
           {reqs.leadership_course && (
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">{reqs.leadership_course}</span>
               <span
                 className={cn(
@@ -181,13 +101,13 @@ export function RankProgression({
                     : "bg-muted text-muted-foreground"
                 )}
               >
-                {approvedLeadershipCourses.includes(reqs.leadership_course) ? "✓ Completado" : "Pendiente"}
+                {approvedLeadershipCourses.includes(reqs.leadership_course) ? "Completado" : "Pendiente"}
               </span>
             </div>
           )}
 
           {reqs.mission_days && (
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Días de misión de prueba con especialidad ({reqs.mission_days} requeridos)</span>
               <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground">
                 Coordinado con mando
@@ -196,12 +116,39 @@ export function RankProgression({
           )}
 
           {reqs.requires_vote && (
-            <p className="text-xs text-amber-400">
-              ⚠️ Este ascenso también requiere votación grupal del mando.
+            <p className="text-sm text-amber-400">
+              Este ascenso también requiere votación grupal del mando.
             </p>
           )}
         </div>
       )}
+
+      <ol className={cn("divide-y divide-border rounded-2xl bg-card px-3 py-2", !(nextRank && reqs) && "xl:col-span-2")}>
+        {allRanks.map((rank, idx) => {
+          const isCurrent = rank.id === currentRankId;
+          const isPast = currentIdx >= 0 && idx < currentIdx;
+          return (
+            <li
+              key={rank.id}
+              aria-current={isCurrent ? "true" : undefined}
+              className={cn("flex flex-wrap items-center gap-x-4 gap-y-0.5 px-3 py-3", isCurrent && "sup-hueso rounded-xl")}
+            >
+              <span className={cn("w-12 font-semibold", !isCurrent && !isPast && "text-muted-foreground")}>{rank.abbreviation}</span>
+              <span className={cn("flex-1", !isCurrent && !isPast && "text-muted-foreground")}>
+                {rank.name}
+                {isPast && <span className="sr-only"> (superado)</span>}
+              </span>
+              <span className={cn("text-sm tabular-nums", !isCurrent && "text-muted-foreground")}>
+                {isCurrent && "Tu rango, "}
+                {rank.weekly_wage.toLocaleString()} cr
+              </span>
+              {isCurrent && rank.promotion_requirement && (
+                <p className="w-full text-sm text-muted-foreground">Requisito siguiente: {rank.promotion_requirement}</p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
 
       {!nextRank && currentRankId && (
         <p className="text-sm text-muted-foreground text-center py-2">

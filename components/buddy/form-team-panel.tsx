@@ -17,7 +17,7 @@ export function FormTeamPanel({ candidates }: { candidates: BuddyProfile[] }) {
       <CardHeader>
         <CardTitle className="font-heading text-base">🤝 Formar equipo</CardTitle>
         <CardDescription>
-          Elegí con qué otro Operador lvl1 querés hacer equipo para adoptar un aspirante.
+          Elige con qué otro Operador lvl1 quieres hacer equipo para adoptar un aspirante.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

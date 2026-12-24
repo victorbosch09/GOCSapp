@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireInstructorOrStaff } from "@/lib/data/profile";
 import { getSesiones, getEvaluadorSesion } from "@/lib/data/metricas";
 import { HojaEvaluadorClient } from "@/components/metricas/hoja-evaluador-client";
-import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/portal/page-header";
+import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
@@ -22,30 +23,26 @@ export default async function EvaluarPage({
 
   if (!sesionId) {
     return (
-      <div className="max-w-lg mx-auto space-y-4 py-6 px-4">
-        <h1 className="font-heading text-2xl">Hoja del evaluador</h1>
+      <div className="flex flex-col gap-6">
+        <PageHeader area="mando" title="Hoja del evaluador" description="Elige la sesión que vas a evaluar." />
         {activas.length === 0 ? (
-          <Card>
-            <CardContent className="pt-6 text-muted-foreground text-sm">
-              No hay sesiones abiertas ahora mismo. El mando debe abrir una sesión primero.
-            </CardContent>
-          </Card>
+          <p className="rounded-2xl bg-card p-5 text-muted-foreground">
+            No hay sesiones abiertas ahora mismo. El mando debe abrir una sesión primero.
+          </p>
         ) : (
-          <div className="grid gap-3">
+          <ul className="grid gap-3">
             {activas.map((s) => (
-              <Card key={s.id}>
-                <CardContent className="pt-4 pb-4 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium text-sm">Sesión {s.numero}: {s.tema}</p>
-                    <p className="text-xs text-muted-foreground">{s.fecha}</p>
-                  </div>
-                  <Button asChild size="sm">
-                    <Link href={`/admin/metricas/evaluar?sesion=${s.id}`}>Abrir</Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <li key={s.id} className="flex items-center justify-between gap-4 rounded-2xl bg-card p-5">
+                <div>
+                  <p className="font-heading text-lg">Sesión {s.numero}: {s.tema}</p>
+                  <p className="text-sm text-muted-foreground">{formatDate(s.fecha.slice(0, 10) + "T12:00:00")}</p>
+                </div>
+                <Button asChild>
+                  <Link href={`/admin/metricas/evaluar?sesion=${s.id}`}>Abrir</Link>
+                </Button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     );

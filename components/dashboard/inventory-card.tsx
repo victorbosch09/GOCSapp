@@ -14,14 +14,14 @@ export function InventoryCard({ items }: { items: InventoryItem[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-base">Mi inventario</CardTitle>
-        <CardDescription>Armamento, equipo y vehículos que comprás quedan acá. Podés revenderlos.</CardDescription>
+        <CardTitle>Mi inventario</CardTitle>
+        <CardDescription>Armamento, equipo y vehículos que compras quedan aquí. Puedes revenderlos.</CardDescription>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Todavía no compraste nada en la tienda.</p>
+          <p className="text-sm text-muted-foreground">Todavía no has comprado nada en la tienda.</p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col divide-y divide-border">
             {items.map((item) => (
               <InventoryRow key={item.id} item={item} />
             ))}
@@ -37,8 +37,8 @@ function InventoryRow({ item }: { item: InventoryItem }) {
   const confirm = useConfirm();
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-border/60 p-3 text-sm">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 text-sm first:pt-0 last:pb-0">
+      <div className="flex min-w-40 flex-1 items-center gap-3">
         {item.item_image_url && (
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted/30">
             <Image
@@ -68,7 +68,7 @@ function InventoryRow({ item }: { item: InventoryItem }) {
             if (
               !(await confirm({
                 title: `¿Vender "${item.item_name}"?`,
-                description: `Recibís ${formatCredits(Math.round(item.purchase_price * 0.5))} de vuelta (50% del precio pagado).`,
+                description: `Recibes ${formatCredits(Math.round(item.purchase_price * 0.5))} de vuelta (50% del precio pagado).`,
               }))
             )
               return;

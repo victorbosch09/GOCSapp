@@ -130,7 +130,7 @@ function EvaluationForm({ profiles, skills }: { profiles: RosterEntry[]; skills:
 
   function submit() {
     if (profileIds.size === 0 || skillIds.size === 0) {
-      toast.error("Elegí al menos un soldado y un módulo.");
+      toast.error("Elige al menos un soldado y un módulo.");
       return;
     }
     startTransition(async () => {
